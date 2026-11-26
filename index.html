@@ -6379,10 +6379,38 @@ function createPedestrians(scene) {
   }
   return crossingActors.outbound;
 }
+function pedestrianCrossing(pose, progress) {
+  const dx=Math.cos(pose.h), dy=Math.sin(pose.h);
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  const [x,y]=pose.p;
+  let from,to;
+  if (Math.abs(dy)>=Math.abs(dx)) {
+    const east=x>(O.storeW.x1+O.storeE.x0)/2;
+    const left=east?O.faixaE+.50:O.faixaWW+.50;
+    const right=east?O.wallX-1.25:O.faixaW-.50;
+    const crossY=clamp(y+dy*3.4,O.faixaS+.65,O.fenceY-1.1);
+    from=[dy>0?right:left,crossY];
+    to=[dy>0?left:right,crossY];
+  } else {
+    const crossX=clamp(x+dx*3.4,O.faixaWW+.50,O.wallX-1.25);
+    const inSideAisle=crossX>O.faixaE+.50 || crossX<O.faixaW-.50;
+    const low=inSideAisle?clamp(y-2.5,O.faixaS+.65,O.fenceY-2.1):O.faixaN+.05;
+    const high=clamp(y+2.5,low+1,O.fenceY-1.1);
+    from=[crossX,dx>0?low:high];
+    to=[crossX,dx>0?high:low];
+  }
+  return {x:from[0]+(to[0]-from[0])*progress,y:from[1]+(to[1]-from[1])*progress,
+    heading:Math.atan2(to[1]-from[1],to[0]-from[0])};
+}
 function D5(i,t){let e=it.plan.phases,n=null;for(let x=Math.max(0,t-4);x<Math.min(e.length,t+5);x++){let f=e[x];if(f.ped&&i>f.t0-2.2&&i<f.t0+f.dur+2.2){n=f;break}}if(!n){kn.group.visible=false;return}
  const crossing=crossingActors[n.ped];
  if(kn!==crossing){kn.group.visible=false;kn=crossing;}
- let s=n.pose0,r=[Math.cos(s.h),Math.sin(s.h)],a=[-r[1],r[0]],o=[s.p[0]+r[0]*3.4,s.p[1]+r[1]*3.4],l=n.t0-2.2,c=n.t0+n.dur+2.2,h=(i-l)/(c-l),u=[o[0]-a[0]*3,o[1]-a[1]*3],p=[o[0]+a[0]*3,o[1]+a[1]*3],m=u[0]+(p[0]-u[0])*h,g=u[1]+(p[1]-u[1])*h;kn.group.visible=!0,kn.group.position.set(m,0,-g),kn.group.rotation.y=Math.atan2(p[1]-u[1],p[0]-u[0]),kn.walk(i*10);kn.updateFace(Be,i,n.ped==="outbound"?4.3:5.1)}var Nc=-2,o0={L:new un({color:16738858,transparent:!0,opacity:.85,depthWrite:!1}),E:new un({color:4168703,transparent:!0,opacity:.8,depthWrite:!1})};function U5(i){Nc=i,Ji.clear();let t=it.plan.conj[i];if(!t)return;let e=(r,a,o,l)=>{let c=[];for(let h of r){if(h.t!=="mv")continue;let u=Se(h.a[0],h.a[1],h.b[0],h.b[1],.13);u.translate(0,o,0),c.push(u)}for(let h of r)if(h.t==="rot"){let u=new hr(.16,16);u.rotateX(-Math.PI/2),u.translate(h.p[0],o,-h.p[1]),c.push(u)}if(c.length){let h=new ne(Pt(c),a);h.renderOrder=4,Ji.add(h)}};e(t.route.loaded,o0.L,.03),e(t.route.empty,o0.E,.025);let n=new Fa(new Ge(1.2,.02,1)),s=new Ns(n,new Gi({color:16765773}));s.position.set(t.slot.x,Kn.deck+.02,-t.slot.y),Ji.add(s),Ji.visible=it.showRoute}var Pr=null;function N5(){Pr.clear();let i=it.plan.conj.length,g=[[],[]];for(const slot of cargoSlots(it.cfg)){
+ const progress=(i-n.t0+2.2)/(n.dur+4.4);
+ const point=pedestrianCrossing(n.pose0,progress);
+ kn.group.visible=true;
+ kn.group.position.set(point.x,0,-point.y);
+ kn.group.rotation.y=point.heading;
+ kn.walk(i*10);kn.updateFace(Be,i,n.ped==="outbound"?4.3:5.1)}var Nc=-2,o0={L:new un({color:16738858,transparent:!0,opacity:.85,depthWrite:!1}),E:new un({color:4168703,transparent:!0,opacity:.8,depthWrite:!1})};function U5(i){Nc=i,Ji.clear();let t=it.plan.conj[i];if(!t)return;let e=(r,a,o,l)=>{let c=[];for(let h of r){if(h.t!=="mv")continue;let u=Se(h.a[0],h.a[1],h.b[0],h.b[1],.13);u.translate(0,o,0),c.push(u)}for(let h of r)if(h.t==="rot"){let u=new hr(.16,16);u.rotateX(-Math.PI/2),u.translate(h.p[0],o,-h.p[1]),c.push(u)}if(c.length){let h=new ne(Pt(c),a);h.renderOrder=4,Ji.add(h)}};e(t.route.loaded,o0.L,.03),e(t.route.empty,o0.E,.025);let n=new Fa(new Ge(1.2,.02,1)),s=new Ns(n,new Gi({color:16765773}));s.position.set(t.slot.x,Kn.deck+.02,-t.slot.y),Ji.add(s),Ji.visible=it.showRoute}var Pr=null;function N5(){Pr.clear();let i=it.plan.conj.length,g=[[],[]];for(const slot of cargoSlots(it.cfg)){
   const occupied=it.plan.conj.some(c=>c.slot.trailer===slot.trailer&&c.slot.j===slot.j&&c.slot.row===slot.row);
   (occupied?g[0]:g[1]).push(slot.x,slot.y);
 }let n=(s,r,a,d)=>{if(!s.length)return;let o=[];for(let c=0;c<s.length;c+=2){let h=s[c],u=s[c+1],p=.56,m=.47,q=d+.012,x=[[h-p,u-m],[h+p,u-m],[h+p,u+m],[h-p,u+m]];for(let f=0;f<4;f++){let v=x[f],z=x[(f+1)%4];o.push(v[0],q,-v[1],z[0],q,-z[1])}}let l=new Te;l.setAttribute("position",new Jt(o,3)),Pr.add(new Ns(l,new Gi({color:r,transparent:!0,opacity:a})))};n(g[0],16765773,.95,O.trailer.deck),n(g[1],10134696,.45,O.trailer.deck)}var e4={pos:new C,look:new C},mo=new C(25.7,1.9,-49.8);// Camera framing uses the canvas aspect ratio, not the device orientation API.
