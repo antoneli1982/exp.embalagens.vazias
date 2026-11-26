@@ -5003,7 +5003,7 @@ return e}function Sc(i=1.2,t=1){let e=[et(i,.03,t,0,.135,0)];for(let n of[-t/2+.
   e.add(hitch);
   e.position.z=rearOffset;
   U("A",0);U("B",0);
-  return {grp:e,processRoof:x,setCurtain:U,trav:d};
+  return {grp:e,setCurtain:U,trav:d};
 }
 // Volkswagen Constellation day cab, modeled from the supplied official reference.
 // World position and cargo decks stay fixed so existing loading scripts remain valid.
@@ -5122,7 +5122,7 @@ for(const side of [-1,1]){
  cabBox(.58,.46,.055,trim,H+side*1.02,.36,rearAxleZ+.59,.016);
 }
 // Cabin logo is applied with the original uploaded image by the host integration.
-U("A",0);U("B",0);return {grp:e,cab:A,processRoof:x,setCurtain:U,trav:d,travY:v};}
+U("A",0);U("B",0);return {grp:e,cab:A,setCurtain:U,trav:d,travY:v};}
 function T5(i){
   // RX 20-16, Brazilian 2016 catalogue: 1883 mm to fork face,
   // 1099 mm width, 1341 mm wheelbase, 2082 mm overhead guard.
@@ -6056,7 +6056,7 @@ function Rc(){
 var l0=0,Cc=null,Er=[0,0],Pc=!1,n4=performance.now();function v0(){let i=Math.min(.1,R5.getDelta());if(it.playing&&(it.t+=i*it.speed,it.t>=it.plan.total&&(it.t=it.plan.total,it.playing=!1,Xs(),fi("Plano conclu\xEDdo \xB7 "+it.plan.conj.length+" conjuntos no veículo"))),Ir(i),!Pc&&(Er[0]+=i,Er[1]++,Er[0]>5)){Pc=!0;let t=Er[1]/Er[0];t<24&&it.quality==="ultra"?(Cr("high"),fi("Qualidade ajustada para Alta ("+t.toFixed(0)+" fps)")):t<18&&it.quality==="high"&&(Cr("medium"),fi("Qualidade ajustada para M\xE9dia"))}}function Ir(i,t){let e=it.t,n=it.plan,s,r;
  if(it.manual&&it.manual.active){s=RXM1(i||.016);es.set(s,i);if(it.manual.loadedUnit){es.anchor.position.set(.64,-.12,0);es.anchor.updateWorldMatrix(!0,!1);fo(it.manual.loadedUnit,es.anchor.matrixWorld);_0()}es.carriage&&(es.carriage.position.z=it.manual.lateral),es.root.updateMatrixWorld(!0);if(es.op)es.op.group.visible=it.cam!=="cab";O5(i||.016,s);RXM2(s);r=null}
  else{s=g5(n,e);s._prev=Cc,es.set(s,i),Cc={x:s.x,y:s.y},es.root.updateMatrixWorld(!0),P5(e,s),Qi(e);r=h0(n,e);D5(e,r?r.idx:0);let a=s.phase&&s.phase.c>=0?s.phase.c:s.phase&&s.phase.kind==="sider"?0:-1;a!==Nc&&U5(a),O5(i||.016,s);if(es.op)es.op.group.visible=it.cam!=="cab"}
- let o=it.cam==="cab";if(es.op)es.op.group.visible=!o;let l=Be.position.y>8.9;for(let u of ho.userData.roofHide)u.visible=!l;let c=Be.position.y>24;for(let u of ho.userData.ceiling)u.visible=!c;ho.userData.wallUpper.visible=!l;for(const q of [...(ho.userData.perimeterUpper||[]),...(ho.userData.cutaway||[])])q.visible=!l;for(const body of [uo,uo?.rear])if(body)body.processRoof.visible=!(it.cam==="process"&&Be.position.y>5.5);In?In.render():Ye.render(be,Be);let h=performance.now();(t||h-l0>90)&&(l0=h,it.manual&&it.manual.active?RXM2(s):B5(s,r))}function syncVehicle(){
+ let o=it.cam==="cab";if(es.op)es.op.group.visible=!o;let l=Be.position.y>8.9;for(let u of ho.userData.roofHide)u.visible=!l;let c=Be.position.y>24;for(let u of ho.userData.ceiling)u.visible=!c;ho.userData.wallUpper.visible=!l;for(const q of [...(ho.userData.perimeterUpper||[]),...(ho.userData.cutaway||[])])q.visible=!l;In?In.render():Ye.render(be,Be);let h=performance.now();(t||h-l0>90)&&(l0=h,it.manual&&it.manual.active?RXM2(s):B5(s,r))}function syncVehicle(){
   if(!uo)return;
   const active=it.cfg.vehicle==="bitrem";
   if(active&&!uo.rear)uo.rear=E5(be,true);
