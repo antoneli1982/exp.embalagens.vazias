@@ -6487,8 +6487,8 @@ function createPedestrians(scene) {
   }
   dispatchOfficeVisitor=Ac(true,'dispatchSenior');
   dispatchOfficeVisitor.group.name='SENHORA_SALA_EXPEDICAO';
-  dispatchOfficeVisitor.group.position.set(22.25,0,-50.62);
-  dispatchOfficeVisitor.group.rotation.y=Math.PI/2;
+  dispatchOfficeVisitor.group.position.set(O.wallX+.49,0,-52.02);
+  dispatchOfficeVisitor.group.rotation.y=Math.PI;
   dispatchOfficeVisitor.group.scale.set(.92,.96,.94);
   dispatchOfficeVisitor.rig.torso.rotation.x=.045;
   dispatchOfficeVisitor.rig.head.rotation.x=.08;
@@ -6764,7 +6764,7 @@ let t=i.customLanes.slice();dt("fLanes").querySelectorAll("button").forEach(e=>e
   if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitAreaNav);for(const id of ['top','sceneToolbar','transport'])observer.observe(dt(id))}
  window.addEventListener('resize',fitAreaNav);fitAreaNav();
 
- const views={gate:[[17.3,3.3,-47.4],[25.7,1.9,-49.8]],facade:[[22.0,2.2,-48.4],[10.5,1.9,-51.16]],dispatch:[[23.8,1.9,-48.6],[22.25,1.1,-50.85]],service:[[29.85,2.35,-48.7],[27.33,1.75,-52.05]],truckdetail:[[37.5,3.2,-55.5],[32.1,2,-50.7]]};
+ const views={gate:[[17.3,3.3,-47.4],[25.7,1.9,-49.8]],facade:[[22.0,2.2,-48.4],[10.5,1.9,-51.16]],dispatch:[[29.65,1.9,-50.5],[27.6,1.05,-52.05]],service:[[29.85,2.35,-48.7],[27.33,1.75,-52.05]],truckdetail:[[37.5,3.2,-55.5],[32.1,2,-50.7]]};
  document.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{let v=views[b.dataset.area];if(b.dataset.area==='forklift'){const p=es.root.position;v=[[p.x+4.2,p.y+2.6,p.z+4.4],[p.x,p.y+1.10,p.z]];}it.playing=false;Xs();Lr("orbit");Be.position.set(...v[0]);fn.target.set(...v[1]);mo.copy(fn.target);Be.fov=58;Be.updateProjectionMatrix();fn.update();document.querySelectorAll("[data-area]").forEach(q=>q.setAttribute("aria-pressed",String(q===b)));});
  dt("areaPanels").onclick=()=>{const hidden=dt("app").classList.toggle("inspection-view");dt("areaPanels").textContent=hidden?"Mostrar painéis":"Ocultar painéis";dt("areaPanels").setAttribute("aria-pressed",String(!hidden));};
 dt("bPlay").onclick=()=>{it.t>=it.plan.total-1e-6&&(it.t=0),it.playing=!it.playing,it.playing&&Lr("process"),Xs()},dt("bNextE").onclick=()=>oo(1),dt("bPrevE").onclick=()=>oo(-1),dt("bNextC").onclick=()=>lo(1),dt("bPrevC").onclick=()=>lo(-1),dt("speed").onchange=e=>it.speed=+e.target.value,dt("scrub").oninput=e=>jn(+e.target.value/1e3*it.plan.total),document.querySelectorAll("[data-cam]").forEach(e=>e.onclick=()=>Lr(e.dataset.cam)),dt("tDxf").onclick=()=>{it.showDxf=!it.showDxf,m0.visible=it.showDxf,dt("tDxf").setAttribute("aria-pressed",String(it.showDxf))},dt("tRoute").onclick=()=>{it.showRoute=!it.showRoute,Ji.visible=it.showRoute,dt("tRoute").setAttribute("aria-pressed",String(it.showRoute))},document.querySelectorAll(".tabs button").forEach(e=>e.onclick=()=>{document.querySelectorAll(".tabs button").forEach(n=>n.setAttribute("aria-selected",String(n===e))),["conj","sum","cfg"].forEach(n=>dt("pane-"+n).classList.toggle("hidden",n!==e.dataset.tab)),e.dataset.tab==="sum"&&requestAnimationFrame(go),p0("ea211.tab",e.dataset.tab)}),dt("mLeft").onclick=()=>{dt("app").classList.remove("inspection-view");dt("left").classList.toggle("open"),dt("right").classList.remove("open")},dt("mRight").onclick=()=>{dt("app").classList.remove("inspection-view");dt("right").classList.toggle("open"),dt("left").classList.remove("open")},W5();let i=e=>{e=Math.max(1,Math.min(equipment(it.cfg).capacity,Math.round(+e||1))),dt("qtyIn").value=e,e!==it.cfg.qty&&(it.cfg={...it.cfg,qty:e},it.playing=!1,Xs(),Oc(!1),jn(0),dt("fQty")&&(dt("fQty").value=e),fi("Carga de "+e+" conjunto"+(e>1?"s":"")+" \xB7 tempo recalculado"))};dt("vehicleType").onchange=event=>{
