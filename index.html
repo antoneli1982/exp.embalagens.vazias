@@ -320,6 +320,48 @@ body.mobile-ui{overscroll-behavior:none}
 }
 @media (prefers-reduced-motion:reduce){.mobile-ui *{scroll-behavior:auto!important}}
 
+/* Keep persistent controls outside the rendered scene. */
+body:not(.mobile-ui) #top{display:grid;grid-template-columns:minmax(0,1fr) 340px 270px;gap:8px}
+body:not(.mobile-ui) #top .brand{padding:8px 10px}
+body:not(.mobile-ui) #top .brand b{font-size:16px}
+body:not(.mobile-ui) #top .sese-logo{width:80px;padding:6px}
+body:not(.mobile-ui) #top .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px}
+body:not(.mobile-ui) #top .chip{min-width:0;padding:2px 7px}
+body:not(.mobile-ui) #top .chip:first-child{grid-column:1/-1;border-right:0}
+body:not(.mobile-ui) #top .chip .state{font-size:12px}
+body:not(.mobile-ui) #top .chip strong{font-size:14px}
+body:not(.mobile-ui) #vehicleType{width:100%;min-width:0;font-size:12px}
+body:not(.mobile-ui) #view{top:var(--scene-top,210px);bottom:var(--scene-bottom,90px);height:calc(100% - var(--scene-top,210px) - var(--scene-bottom,90px))}
+body:not(.mobile-ui) #left,body:not(.mobile-ui) #right{top:var(--scene-top,210px);bottom:var(--scene-bottom,90px)}
+#sceneToolbar{position:absolute;left:16px;right:16px;top:150px;z-index:24;display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--panel-solid);border-radius:8px}
+.scenario-control{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.scenario-control .lbl{flex:none;letter-spacing:0}
+#scenarioSelect{width:230px;max-width:100%;min-width:0;min-height:36px;background:var(--raise);border:1px solid var(--line-strong);border-radius:6px;padding:6px 9px;font-size:12px;font-weight:600}
+#scenarioPositions{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);font-size:12px}
+#scenarioPositions[hidden]{display:none}
+#scenarioPositions svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+#pane-cfg .form,#pane-cfg .form label{min-width:0;grid-template-columns:minmax(0,1fr)}
+#pane-cfg .form select,#pane-cfg .form input[type=number]{width:100%;min-width:0;max-width:100%}
+#pane-cfg .note{overflow-wrap:anywhere}
+#environmentMenu{position:relative;flex:none}
+#environmentMenu>summary{min-height:36px;display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;list-style:none}
+#environmentMenu>summary::-webkit-details-marker{display:none}
+#environmentMenu>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 2px 0 4px}
+#environmentMenu[open]>summary{background:var(--raise)}
+#environmentMenu #areaViews{position:absolute;top:calc(100% + 8px);left:auto;right:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:330px;max-width:calc(100vw - 32px);max-height:min(60vh,420px);overflow:auto;padding:10px;background:var(--panel-solid);border-radius:8px;box-shadow:0 8px 28px #0005}
+#environmentMenu #areaViews .lbl{grid-column:1/-1;padding:5px;letter-spacing:0}
+#environmentMenu #areaViews .tbtn{min-height:40px;text-align:left;white-space:normal;background:var(--raise)}
+#sceneToolbar>#areaPanels{min-height:36px;border:1px solid var(--line);flex:none}
+body:not(.mobile-ui) #toast{top:calc(var(--scene-top,210px) + 10px);z-index:30}
+.mobile-ui #sceneToolbar{left:8px;right:8px;top:56px;min-height:48px;padding:5px 8px;gap:6px;z-index:36}
+.mobile-ui #sceneToolbar .scenario-control{gap:7px;width:100%}
+.mobile-ui #sceneToolbar .lbl{font-size:10px}
+.mobile-ui #scenarioSelect{flex:1;width:auto;min-height:38px;font-size:12px}
+.mobile-ui #scenarioPositions{flex:none;min-height:38px;padding:7px 9px}
+.mobile-ui #scenarioPositions span{display:none}
+.mobile-ui #environmentMenu,.mobile-ui #sceneToolbar>#areaPanels{display:none}
+.mobile-ui.mobile-focus #sceneToolbar{display:none!important}
+
 /* Only manual operation exposes these controls; the process view stays clear. */
 #manualTouch{display:none;position:fixed;inset:0;z-index:35;pointer-events:none;user-select:none;-webkit-user-select:none}
 body.mobile-ui #manualTouch:not([hidden]){display:block}
@@ -502,7 +544,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></template>
     </div>
   </header>
 
-  <nav id="areaViews" class="glass" aria-label="Visitar áreas do galpão">
+  <div id="sceneToolbar" role="region" aria-label="Cenários e visualização">
+    <div class="scenario-control">
+      <label class="lbl" for="scenarioSelect">Cenário</label>
+      <select id="scenarioSelect" aria-label="Cenário de coleta">
+        <option value="rep">Cenário atual</option>
+        <option value="ideal">Cenário ideal</option>
+        <option value="manual">Cenário manual</option>
+        <option value="east">Rota completa leste</option>
+        <option value="west">Rota completa oeste</option>
+        <option value="custom">Rotas personalizadas</option>
+      </select>
+      <button type="button" id="scenarioPositions" title="Editar posições do cenário manual" aria-label="Editar posições do cenário manual" hidden><svg class="lucide lucide-layout-grid" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/></svg><span>Posições</span></button>
+    </div>
+    <details id="environmentMenu">
+      <summary>Ambiente</summary>
+      <nav id="areaViews" class="glass" aria-label="Visitar áreas do galpão">
     <span class="lbl">Conferir ambiente</span>
     <button class="tbtn" data-area="gate" aria-pressed="false">Portão e salas</button>
     <button class="tbtn" data-area="facade" aria-pressed="false">Fachada das salas</button>
@@ -510,8 +567,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></template>
     <button class="tbtn" data-area="forklift" aria-pressed="false">STILL RX20-16</button>
     <button class="tbtn" data-area="truckdetail" aria-pressed="false">Caminhão Sesé</button>
     <button type="button" class="tbtn" id="characterOpen">Personagem</button>
+      </nav>
+    </details>
     <button class="tbtn" id="areaPanels" aria-pressed="false">Mostrar painéis</button>
-  </nav>
+  </div>
   <aside id="left" class="glass" aria-label="Elemento MTM em execução">
     <div class="cur">
       <div class="row"><span class="lbl" id="curSheet">Folha MTM</span><span class="code" id="curCode">—</span></div>
@@ -6208,8 +6267,10 @@ function seseMobileBind(){
   function layout(){
     if(!mobileActive)return;
     const box=app.getBoundingClientRect(),top=dt('mobileTop').getBoundingClientRect(),dock=dt('transport').getBoundingClientRect();
+    dt('sceneToolbar').style.top=Math.ceil(top.bottom-box.top+4)+'px';
+    const scenario=dt('sceneToolbar').getBoundingClientRect();
     const focus=body.classList.contains('mobile-focus');
-    app.style.setProperty('--mobile-top-height',(focus?0:Math.ceil(top.bottom-box.top+4))+'px');
+    app.style.setProperty('--mobile-top-height',(focus?0:Math.ceil(scenario.bottom-box.top+4))+'px');
     app.style.setProperty('--mobile-dock-height',(focus?0:Math.ceil(box.bottom-dock.top+4))+'px');
     if(Ye&&Be)Rc();
   }
@@ -6486,6 +6547,9 @@ function Lr(i){
   Be.fov=i==="cab"?70:i==="top"?40:48;
   Be.updateProjectionMatrix();
 }
+function seseTopCameraFrame(){
+  return seseCameraFit(seseCameraBox([3.2,0,-53],[35.5,4.2,-9.5]),[0,1,.001],40,Be.aspect,52,52);
+}
 function O5(i,t){
   if(it.cam==="orbit"){fn.update();mo.copy(fn.target);return;}
   // Rendering continues while paused; a zero simulation delta must not freeze the camera.
@@ -6509,7 +6573,7 @@ function O5(i,t){
     target=e.clone().addScaledVector(n,7).addScaledVector(side,.45).setY(.7+t.fork*.5);
     blend=1-Math.exp(-dtCamera*14);
   }else if(it.cam==="top"){
-    frame=seseCameraFit(seseCameraBox([3.2,0,-53],[35.5,4.2,-9.5]),[0,1,.001],40,Be.aspect,52,52);
+    frame=seseTopCameraFrame();
   }else{
     frame=seseCameraFit(seseCameraBox([O.trailer.x0-.45,0,-O.cab.y1-.8],[O.trailer.x1+.45,4.2,-O.trailer.y0+(equipment(it.cfg).decks-1)*rearOffset+.8]),[12,6.8,12],48,Be.aspect,16,7.2);
   }
@@ -6597,8 +6661,59 @@ const drawPositions=()=>{
 };
 drawPositions();dt("fPositionClear").onclick=()=>{positions.clear();drawPositions()};
 let t=i.customLanes.slice();dt("fLanes").querySelectorAll("button").forEach(e=>e.onclick=()=>{let n=+e.dataset.l;t.includes(n)?t=t.filter(s=>s!==n):t.push(n),dt("fLanes").querySelectorAll("button").forEach(s=>s.setAttribute("aria-pressed",String(t.includes(+s.dataset.l))))}),dt("fApply").onclick=()=>{if(dt("fStrat").value==="manual"&&!positions.size){fi("Selecione pelo menos uma posição no mapa");return}it.cfg={...it.cfg,strategy:dt("fStrat").value,qty:Math.max(1,Math.min(equipment(it.cfg).capacity,+dt("fQty").value||equipment(it.cfg).capacity)),pedestrians:dt("fPed").checked,sider:dt("fSider").checked,siderQty:Math.max(0,+dt("fSq").value||0),allowance:Math.max(0,(+dt("fAl").value||0)/100),customLanes:t.length?t:[1],manualPositions:[...positions]},it.playing=!1,Xs(),Oc(!1),jn(0),fi("Plano recalculado \xB7 "+it.plan.conj.length+" conjuntos")}}var Ri={x0:-1,x1:39,y0:8,y1:90},Ar=null;function yn(i,t,e,n){return[(i-Ri.x0)/(Ri.x1-Ri.x0)*e,(Ri.y1-t)/(Ri.y1-Ri.y0)*n]}function X5(i,t){let e=document.createElement("canvas");e.width=i,e.height=t;let n=e.getContext("2d");n.fillStyle=Fe("--panel-solid"),n.fillRect(0,0,i,t),n.strokeStyle="rgba(80,190,215,.45)",n.lineWidth=1,n.beginPath();for(let o of u0)for(let l=0;l+1<o.length;l+=2){let[c,h]=yn(o[l],o[l+1],i,t);l?n.lineTo(c,h):n.moveTo(c,h)}n.stroke();{const a=yn(-27.52,53.56,i,t),b=yn(27.33,51.06,i,t);n.fillStyle="rgba(110,158,163,.30)";n.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);n.strokeStyle="#86afb3";n.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);const c=yn(10,52.3,i,t);n.fillStyle=Fe("--fg");n.font='600 11px "Montserrat", sans-serif';n.fillText("SALAS",c[0],c[1])}n.fillStyle=Fe("--fg"),n.font='600 15px "Montserrat", sans-serif';let s=(o,l,c)=>{let[h,u]=yn(l,c,i,t);n.fillText(o,h,u)};n.font='600 13px "Montserrat", sans-serif',s("21\u201340",9.8,49),s("01\u201320",17.8,49),s("PASSAGEM",21.6,42.2),s(equipment(it.cfg).name.toUpperCase(),29.9,31.4-(equipment(it.cfg).decks-1)*rearOffset);let[r]=yn(0,9,i,t),[a]=yn(5,9,i,t);return n.strokeStyle=Fe("--fg"),n.lineWidth=3,n.beginPath(),n.moveTo(r,t-12),n.lineTo(a,t-12),n.stroke(),e}function Y5(i){let t=dt("miniCv");if(!t||t.offsetParent===null)return;let e=t.getContext("2d"),n=t.width,s=t.height;Ar||(Ar=X5(n,s)),e.drawImage(Ar,0,0);let r=it.plan,a=it.t;for(let g of r.conj){let x=Ic(Mo(g.st.lane),g.st.k),f=a>=g.tDrop;if(!(a>=g.tPick)){let[v,_]=yn(x.xc-.6,x.yc+.5,n,s),[y,T]=yn(x.xc+.6,x.yc-.5,n,s);e.fillStyle="rgba(70,140,240,.85)",e.fillRect(v,_,y-v,T-_)}if(f){let[v,_]=yn(g.slot.x-.6,g.slot.y+.5,n,s),[y,T]=yn(g.slot.x+.6,g.slot.y-.5,n,s);e.fillStyle="rgba(240,104,44,.9)",e.fillRect(v,_,y-v,T-_)}}let o=i.phase&&i.phase.c>=0?i.phase.c:0,l=r.conj[o];if(l){let g=(x,f)=>{e.strokeStyle=f,e.lineWidth=3,e.beginPath();let d=!0;for(let v of x)if(v.t==="mv"){let[_,y]=yn(v.a[0],v.a[1],n,s),[T,S]=yn(v.b[0],v.b[1],n,s);d?(e.moveTo(_,y),d=!1):e.lineTo(_,y),e.lineTo(T,S)}e.stroke()};g(l.route.empty,Fe("--empty")),g(l.route.loaded,Fe("--loaded"))}let[c,h]=yn(i.x,i.y,n,s),u=n/(Ri.x1-Ri.x0);if(e.save(),e.translate(c,h),e.rotate(-i.h),e.fillStyle="#fff",e.strokeStyle="#111",e.lineWidth=1.5,e.beginPath(),e.rect(-1.45*u,-.55*u,1.7*u,1.1*u),e.fill(),e.stroke(),e.fillStyle=Fe("--accent"),e.fillRect(-1.45*u,-.55*u,.5*u,1.1*u),e.fillStyle="#222",e.fillRect(.25*u,-.4*u,2.4*u,.12*u),e.fillRect(.25*u,.28*u,2.4*u,.12*u),e.restore(),kn.group.visible){let[g,x]=yn(kn.group.position.x,-kn.group.position.z,n,s);e.fillStyle="#c8f530",e.beginPath(),e.arc(g,x,5,0,7),e.fill()}let[p,m]=yn(Qe.group.position.x,-Qe.group.position.z,n,s);e.fillStyle="#c8f530",e.beginPath(),e.arc(p,m,5,0,7),e.fill()}function yo(){let i=dt("ticksCv");if(!i||!it.plan)return;let t=i.getBoundingClientRect();if(!t.width)return;let e=window.devicePixelRatio||1;i.width=t.width*e,i.height=t.height*e;let n=i.getContext("2d");n.scale(e,e);let s=t.width,r=t.height,a=it.plan,o=l=>l/a.total*s;if(n.clearRect(0,0,s,r),a.siderPhases.length){let l=a.siderPhases[0].t0,c=a.conj.length?a.conj[0].t0:a.total;n.fillStyle=Fe("--ok"),n.globalAlpha=.5,n.fillRect(o(l),8,o(c)-o(l),r-16),n.globalAlpha=1}a.conj.forEach((l,c)=>{n.fillStyle=c%2?Fe("--line-strong"):Fe("--line"),n.fillRect(o(l.t0),8,o(l.t1)-o(l.t0)-1,r-16);let h=l.phases.find(p=>p.elems.some(m=>m.n===14)),u=l.phases.find(p=>p.elems.some(m=>m.n===23));h&&u&&(n.fillStyle=Fe("--loaded"),n.globalAlpha=.65,n.fillRect(o(h.t0),r-12,o(u.t0+u.dur)-o(h.t0),4),n.globalAlpha=1)}),i._base=n.getImageData(0,0,i.width,i.height)}function q5(){let i=dt("ticksCv");if(!i||!i._base)return;let t=i.getContext("2d");t.putImageData(i._base,0,0);let e=window.devicePixelRatio||1,n=i.width/e,s=i.height/e,r=it.t/it.plan.total*n;t.save(),t.scale(e,e),t.fillStyle=Fe("--accent"),t.fillRect(r-1,2,2.5,s-4),t.beginPath(),t.arc(r,4,4,0,7),t.fill(),t.restore()}function Z5(){
- const fitAreaNav=()=>{if(seseMobileQuery())return;const top=dt('top'),nav=dt('areaViews');if(top&&nav)nav.style.top=(top.getBoundingClientRect().bottom+8)+'px';};
- if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitAreaNav).observe(dt('top'));
+  const select=dt('scenarioSelect'),positions=dt('scenarioPositions'),app=dt('app'),menu=dt('environmentMenu');
+  let quickEditing=false,restoreInspection=false;
+  const closeEditor=()=>{
+    if(seseMobileQuery())dt('right').querySelector('.mobile-panel-head button')?.click();
+    else if(restoreInspection){app.classList.add('inspection-view');dt('right').classList.remove('open');dt('areaPanels').textContent='Mostrar painéis';dt('areaPanels').setAttribute('aria-pressed','false')}
+    quickEditing=false;
+  };
+  const sync=()=>{
+    select.value=it.cfg.strategy;positions.hidden=it.cfg.strategy!=='manual';
+    const apply=dt('fApply');
+    if(apply&&!apply._scenarioBound){apply._scenarioBound=true;apply.addEventListener('click',()=>{
+      sync();
+      const valid=dt('fStrat').value!=='manual'||dt('fPositionMap').querySelector('[aria-pressed="true"]');
+      if(quickEditing&&valid)closeEditor();
+    })}
+  };
+  const edit=()=>{
+    if(!quickEditing)restoreInspection=app.classList.contains('inspection-view');
+    quickEditing=true;
+    if(seseMobileQuery())dt('mobileConfig').click();
+    else{app.classList.remove('inspection-view');dt('right').classList.add('open');dt('areaPanels').textContent='Ocultar painéis';dt('areaPanels').setAttribute('aria-pressed','true');document.querySelector('[data-tab="cfg"]').click()}
+    dt('fStrat').value=it.cfg.strategy;dt('fStrat').dispatchEvent(new Event('change'));
+    dt('pane-cfg').scrollTop=0;
+  };
+  select.onchange=()=>{
+    const strategy=select.value;
+    if(!f5[strategy])return;
+    if(quickEditing)closeEditor();
+    if(it.manual?.active)window.SIM.manual.disable();
+    const selected=it.cfg.manualPositions?.length?it.cfg.manualPositions:it.plan.conj.map(row=>row.st.id);
+    it.cfg={...it.cfg,strategy,manualPositions:strategy==='manual'?selected.slice(0,equipment(it.cfg).capacity):it.cfg.manualPositions};
+    if(strategy==='manual')it.cfg.qty=it.cfg.manualPositions.length;
+    it.playing=false;Xs();Oc(false);W5();sync();
+    Lr(strategy==='ideal'||strategy==='manual'?'top':'process');
+    if(it.cam==='top'){const frame=seseTopCameraFrame();Be.position.set(...frame.position);mo.set(...frame.target);fn.target.copy(mo);Be.lookAt(mo)}
+    jn(0);
+    if(strategy==='manual'||strategy==='custom')edit();
+  };
+  positions.onclick=edit;
+  new MutationObserver(sync).observe(dt('pane-cfg'),{childList:true});
+  dt('areaViews').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{menu.open=false}));
+  document.addEventListener('click',event=>{if(!menu.contains(event.target))menu.open=false});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+  sync();
+  const fitAreaNav=()=>{
+    if(seseMobileQuery())return;
+    const box=app.getBoundingClientRect(),toolbar=dt('sceneToolbar');
+    toolbar.style.top=Math.ceil(dt('top').getBoundingClientRect().bottom-box.top+8)+'px';
+    const top=Math.ceil(toolbar.getBoundingClientRect().bottom-box.top+8)+'px';
+    const bottom=Math.ceil(box.bottom-dt('transport').getBoundingClientRect().top+8)+'px';
+    if(app.style.getPropertyValue('--scene-top')!==top||app.style.getPropertyValue('--scene-bottom')!==bottom){app.style.setProperty('--scene-top',top);app.style.setProperty('--scene-bottom',bottom);Rc()}
+  };
+  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitAreaNav);for(const id of ['top','sceneToolbar','transport'])observer.observe(dt(id))}
  window.addEventListener('resize',fitAreaNav);fitAreaNav();
 
  const views={gate:[[17.3,3.3,-47.4],[25.7,1.9,-49.8]],facade:[[22.0,2.2,-48.4],[10.5,1.9,-51.16]],service:[[29.85,2.35,-48.7],[27.33,1.75,-52.05]],truckdetail:[[37.5,3.2,-55.5],[32.1,2,-50.7]]};
