@@ -5850,12 +5850,19 @@ function crewHeadwear(group, role) {
       const volume=.0018*Math.sin(a*7+t*8)*s;
       return [(.091+volume)*s*Math.sin(a),edge+(.153-edge)*c**.78+.004*Math.sin(a*3)*s*c,.012+(.117+volume)*s*Math.cos(a)];
     };
-    sheet(white,22,64,(t,u)=>crop(t,u*tau));
-    for(let k=0;k<72;k++){
-      const a=k/72*tau;
-      line(k%3?silver:white,sample(14,t=>{const p=crop(.13+.86*t,a+.16*(1-t)+.018*Math.sin(t*8+k));p[0]*=1.006;p[1]+=.0008;p[2]+=.0007;return p;}),.00055);
+    sheet(silver,22,64,(t,u)=>crop(t,u*tau));
+    for(let k=0;k<110;k++){
+      const a=k/110*tau+.037*Math.sin(k*2.7);
+      line(white,sample(18,t=>{const p=crop(.08+.91*t,a+.29*(1-t)+.035*Math.sin(t*6+k));p[0]*=1.012;p[1]+=.0014;p[2]+=.001;return p;}),.00115+.0004*(.5+.5*Math.sin(k*1.8)));
     }
-    for(let k=0;k<8;k++)line(white,sample(12,t=>crop(.56+.42*t,-.6+k*.13+.12*(1-t))),.0024);
+    for(let k=0;k<11;k++){
+      const x=-.072+k*.014;
+      sheet(white,12,6,(t,u)=>{
+        const width=.010*Math.sin(Math.PI*t)**.35;
+        return[x*(.70+.30*t)+.013*(1-t)+(u-.5)*width,.118-.079*t+.005*Math.sin(k*1.6)*t,.083+.046*t+.004*Math.sin(Math.PI*t)];
+      });
+    }
+    for(const s of[-1,1])for(let k=0;k<7;k++)line(white,sample(12,t=>[s*(.079+.012*Math.sin(Math.PI*t)),.064-.078*t-.004*(k%3),.045-k*.011+.006*Math.sin(Math.PI*t)]),.0032);
     const crease=new Ie({color:0x946e59,roughness:.93});crease.name='dispatch_age_lines';
     const face=crewHeadResources.inbound.face,vertices=face.attributes.position,indices=face.index;
     // Project subtle creases onto the existing face rather than floating in front of it.
@@ -6487,11 +6494,11 @@ function createPedestrians(scene) {
   }
   dispatchOfficeVisitor=Ac(true,'dispatchSenior');
   dispatchOfficeVisitor.group.name='SENHORA_SALA_EXPEDICAO';
-  dispatchOfficeVisitor.group.position.set(O.wallX+.49,0,-52.02);
-  dispatchOfficeVisitor.group.rotation.y=Math.PI;
+  dispatchOfficeVisitor.group.position.set(O.wallX-.54,.035,-52.02);
+  dispatchOfficeVisitor.group.rotation.y=0;
   dispatchOfficeVisitor.group.scale.set(.92,.96,.94);
-  dispatchOfficeVisitor.rig.torso.rotation.x=.045;
-  dispatchOfficeVisitor.rig.head.rotation.x=.08;
+  dispatchOfficeVisitor.rig.torso.rotation.x=.02;
+  dispatchOfficeVisitor.rig.head.rotation.x=-.015;
   for(const arm of dispatchOfficeVisitor.rig.arms){arm.shoulder.rotation.x=-.12;arm.elbow.rotation.x=-.25;}
   scene.add(dispatchOfficeVisitor.group);
   return crossingActors.outbound;
@@ -6611,7 +6618,7 @@ function O5(i,t){
     frame=seseProcessCameraFrame(t,Be.aspect,{
       config:O,sider:phase&&phase.kind==="sider",loading:!!entry&&element>=24&&element<=37,
       loaded,cargoHeight,slotY:entry&&entry.slot.y,
-      worker:Qe&&Qe.group?Qe.group.position.toArray():null
+      worker:Qe&&Qe.group.parent?Qe.group.position.toArray():null
     });
   }else if(it.cam==="follow"){
     frame=seseCameraFit(seseForkliftCameraPoints(t,loaded,cargoHeight),[-n.x*6.5+side.x*2.2,3.4,-n.z*6.5+side.z*2.2],48,Be.aspect,7.1,4.4);
@@ -6643,7 +6650,7 @@ var l0=0,Cc=null,Er=[0,0],Pc=!1,n4=performance.now();function v0(){let i=Math.mi
  else{s=g5(n,e);s._prev=Cc,es.set(s,i),Cc={x:s.x,y:s.y},es.root.updateMatrixWorld(!0),P5(e,s),Qi(e);r=h0(n,e);D5(e,r?r.idx:0);let a=s.phase&&s.phase.c>=0?s.phase.c:s.phase&&s.phase.kind==="sider"?0:-1;a!==Nc&&U5(a),O5(i||.016,s);if(es.op)es.op.group.visible=it.cam!=="cab"}
  const eyeTime=performance.now()*.001;
  es.op.updateFace(Be,eyeTime,4.6);Qe.updateFace(Be,eyeTime+1.4,5.3);
-  if(dispatchOfficeVisitor){dispatchOfficeVisitor.updateFace(Be,eyeTime+2.2,5.9);dispatchOfficeVisitor.rig.torso.rotation.x=.045+Math.sin(eyeTime*.8)*.003;}
+  if(dispatchOfficeVisitor){dispatchOfficeVisitor.updateFace(Be,eyeTime+2.2,5.9);dispatchOfficeVisitor.rig.torso.rotation.x=.02+Math.sin(eyeTime*.8)*.003;}
  let o=it.cam==="cab";if(es.op)es.op.group.visible=!o;let l=Be.position.y>8.9;for(let u of ho.userData.roofHide)u.visible=!l;let c=Be.position.y>24;for(let u of ho.userData.ceiling)u.visible=!c;ho.userData.wallUpper.visible=!l;for(const q of [...(ho.userData.perimeterUpper||[]),...(ho.userData.cutaway||[])])q.visible=!l;In?In.render():Ye.render(be,Be);let h=performance.now();(t||h-l0>90)&&(l0=h,it.manual&&it.manual.active?RXM2(s):B5(s,r))}function syncVehicle(){
   if(!uo)return;
   const active=it.cfg.vehicle==="bitrem";
@@ -6709,6 +6716,8 @@ const drawPositions=()=>{
 };
 drawPositions();dt("fPositionClear").onclick=()=>{positions.clear();drawPositions()};
 let t=i.customLanes.slice();dt("fLanes").querySelectorAll("button").forEach(e=>e.onclick=()=>{let n=+e.dataset.l;t.includes(n)?t=t.filter(s=>s!==n):t.push(n),dt("fLanes").querySelectorAll("button").forEach(s=>s.setAttribute("aria-pressed",String(t.includes(+s.dataset.l))))}),dt("fApply").onclick=()=>{if(dt("fStrat").value==="manual"&&!positions.size){fi("Selecione pelo menos uma posição no mapa");return}it.cfg={...it.cfg,strategy:dt("fStrat").value,qty:Math.max(1,Math.min(equipment(it.cfg).capacity,+dt("fQty").value||equipment(it.cfg).capacity)),pedestrians:dt("fPed").checked,sider:dt("fSider").checked,siderQty:Math.max(0,+dt("fSq").value||0),allowance:Math.max(0,(+dt("fAl").value||0)/100),customLanes:t.length?t:[1],manualPositions:[...positions]},it.playing=!1,Xs(),Oc(!1),jn(0),fi("Plano recalculado \xB7 "+it.plan.conj.length+" conjuntos")}}var Ri={x0:-1,x1:39,y0:8,y1:90},Ar=null;function yn(i,t,e,n){return[(i-Ri.x0)/(Ri.x1-Ri.x0)*e,(Ri.y1-t)/(Ri.y1-Ri.y0)*n]}function X5(i,t){let e=document.createElement("canvas");e.width=i,e.height=t;let n=e.getContext("2d");n.fillStyle=Fe("--panel-solid"),n.fillRect(0,0,i,t),n.strokeStyle="rgba(80,190,215,.45)",n.lineWidth=1,n.beginPath();for(let o of u0)for(let l=0;l+1<o.length;l+=2){let[c,h]=yn(o[l],o[l+1],i,t);l?n.lineTo(c,h):n.moveTo(c,h)}n.stroke();{const a=yn(-27.52,53.56,i,t),b=yn(27.33,51.06,i,t);n.fillStyle="rgba(110,158,163,.30)";n.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);n.strokeStyle="#86afb3";n.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);const c=yn(10,52.3,i,t);n.fillStyle=Fe("--fg");n.font='600 11px "Montserrat", sans-serif';n.fillText("SALAS",c[0],c[1])}n.fillStyle=Fe("--fg"),n.font='600 15px "Montserrat", sans-serif';let s=(o,l,c)=>{let[h,u]=yn(l,c,i,t);n.fillText(o,h,u)};n.font='600 13px "Montserrat", sans-serif',s("21\u201340",9.8,49),s("01\u201320",17.8,49),s("PASSAGEM",21.6,42.2),s(equipment(it.cfg).name.toUpperCase(),29.9,31.4-(equipment(it.cfg).decks-1)*rearOffset);let[r]=yn(0,9,i,t),[a]=yn(5,9,i,t);return n.strokeStyle=Fe("--fg"),n.lineWidth=3,n.beginPath(),n.moveTo(r,t-12),n.lineTo(a,t-12),n.stroke(),e}function Y5(i){let t=dt("miniCv");if(!t||t.offsetParent===null)return;let e=t.getContext("2d"),n=t.width,s=t.height;Ar||(Ar=X5(n,s)),e.drawImage(Ar,0,0);let r=it.plan,a=it.t;for(let g of r.conj){let x=Ic(Mo(g.st.lane),g.st.k),f=a>=g.tDrop;if(!(a>=g.tPick)){let[v,_]=yn(x.xc-.6,x.yc+.5,n,s),[y,T]=yn(x.xc+.6,x.yc-.5,n,s);e.fillStyle="rgba(70,140,240,.85)",e.fillRect(v,_,y-v,T-_)}if(f){let[v,_]=yn(g.slot.x-.6,g.slot.y+.5,n,s),[y,T]=yn(g.slot.x+.6,g.slot.y-.5,n,s);e.fillStyle="rgba(240,104,44,.9)",e.fillRect(v,_,y-v,T-_)}}let o=i.phase&&i.phase.c>=0?i.phase.c:0,l=r.conj[o];if(l){let g=(x,f)=>{e.strokeStyle=f,e.lineWidth=3,e.beginPath();let d=!0;for(let v of x)if(v.t==="mv"){let[_,y]=yn(v.a[0],v.a[1],n,s),[T,S]=yn(v.b[0],v.b[1],n,s);d?(e.moveTo(_,y),d=!1):e.lineTo(_,y),e.lineTo(T,S)}e.stroke()};g(l.route.empty,Fe("--empty")),g(l.route.loaded,Fe("--loaded"))}let[c,h]=yn(i.x,i.y,n,s),u=n/(Ri.x1-Ri.x0);if(e.save(),e.translate(c,h),e.rotate(-i.h),e.fillStyle="#fff",e.strokeStyle="#111",e.lineWidth=1.5,e.beginPath(),e.rect(-1.45*u,-.55*u,1.7*u,1.1*u),e.fill(),e.stroke(),e.fillStyle=Fe("--accent"),e.fillRect(-1.45*u,-.55*u,.5*u,1.1*u),e.fillStyle="#222",e.fillRect(.25*u,-.4*u,2.4*u,.12*u),e.fillRect(.25*u,.28*u,2.4*u,.12*u),e.restore(),kn.group.visible){let[g,x]=yn(kn.group.position.x,-kn.group.position.z,n,s);e.fillStyle="#c8f530",e.beginPath(),e.arc(g,x,5,0,7),e.fill()}let[p,m]=yn(Qe.group.position.x,-Qe.group.position.z,n,s);e.fillStyle="#c8f530",e.beginPath(),e.arc(p,m,5,0,7),e.fill()}function yo(){let i=dt("ticksCv");if(!i||!it.plan)return;let t=i.getBoundingClientRect();if(!t.width)return;let e=window.devicePixelRatio||1;i.width=t.width*e,i.height=t.height*e;let n=i.getContext("2d");n.scale(e,e);let s=t.width,r=t.height,a=it.plan,o=l=>l/a.total*s;if(n.clearRect(0,0,s,r),a.siderPhases.length){let l=a.siderPhases[0].t0,c=a.conj.length?a.conj[0].t0:a.total;n.fillStyle=Fe("--ok"),n.globalAlpha=.5,n.fillRect(o(l),8,o(c)-o(l),r-16),n.globalAlpha=1}a.conj.forEach((l,c)=>{n.fillStyle=c%2?Fe("--line-strong"):Fe("--line"),n.fillRect(o(l.t0),8,o(l.t1)-o(l.t0)-1,r-16);let h=l.phases.find(p=>p.elems.some(m=>m.n===14)),u=l.phases.find(p=>p.elems.some(m=>m.n===23));h&&u&&(n.fillStyle=Fe("--loaded"),n.globalAlpha=.65,n.fillRect(o(h.t0),r-12,o(u.t0+u.dur)-o(h.t0),4),n.globalAlpha=1)}),i._base=n.getImageData(0,0,i.width,i.height)}function q5(){let i=dt("ticksCv");if(!i||!i._base)return;let t=i.getContext("2d");t.putImageData(i._base,0,0);let e=window.devicePixelRatio||1,n=i.width/e,s=i.height/e,r=it.t/it.plan.total*n;t.save(),t.scale(e,e),t.fillStyle=Fe("--accent"),t.fillRect(r-1,2,2.5,s-4),t.beginPath(),t.arc(r,4,4,0,7),t.fill(),t.restore()}function Z5(){
+  // Preserve the sider timing rig without drawing the former attendant outside the office.
+  Qe.group.removeFromParent();
   const select=dt('scenarioSelect'),positions=dt('scenarioPositions'),app=dt('app'),menu=dt('environmentMenu');
   let quickEditing=false,restoreInspection=false;
   const closeEditor=()=>{
@@ -6764,7 +6773,7 @@ let t=i.customLanes.slice();dt("fLanes").querySelectorAll("button").forEach(e=>e
   if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitAreaNav);for(const id of ['top','sceneToolbar','transport'])observer.observe(dt(id))}
  window.addEventListener('resize',fitAreaNav);fitAreaNav();
 
- const views={gate:[[17.3,3.3,-47.4],[25.7,1.9,-49.8]],facade:[[22.0,2.2,-48.4],[10.5,1.9,-51.16]],dispatch:[[29.65,1.9,-50.5],[27.6,1.05,-52.05]],service:[[29.85,2.35,-48.7],[27.33,1.75,-52.05]],truckdetail:[[37.5,3.2,-55.5],[32.1,2,-50.7]]};
+ const views={gate:[[17.3,3.3,-47.4],[25.7,1.9,-49.8]],facade:[[22.0,2.2,-48.4],[10.5,1.9,-51.16]],dispatch:[[29.15,1.73,-51.75],[26.80,1.42,-52.02]],service:[[29.7,2.05,-51.0],[27.1,1.48,-52.27]],truckdetail:[[37.5,3.2,-55.5],[32.1,2,-50.7]]};
  document.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{let v=views[b.dataset.area];if(b.dataset.area==='forklift'){const p=es.root.position;v=[[p.x+4.2,p.y+2.6,p.z+4.4],[p.x,p.y+1.10,p.z]];}it.playing=false;Xs();Lr("orbit");Be.position.set(...v[0]);fn.target.set(...v[1]);mo.copy(fn.target);Be.fov=58;Be.updateProjectionMatrix();fn.update();document.querySelectorAll("[data-area]").forEach(q=>q.setAttribute("aria-pressed",String(q===b)));});
  dt("areaPanels").onclick=()=>{const hidden=dt("app").classList.toggle("inspection-view");dt("areaPanels").textContent=hidden?"Mostrar painéis":"Ocultar painéis";dt("areaPanels").setAttribute("aria-pressed",String(!hidden));};
 dt("bPlay").onclick=()=>{it.t>=it.plan.total-1e-6&&(it.t=0),it.playing=!it.playing,it.playing&&Lr("process"),Xs()},dt("bNextE").onclick=()=>oo(1),dt("bPrevE").onclick=()=>oo(-1),dt("bNextC").onclick=()=>lo(1),dt("bPrevC").onclick=()=>lo(-1),dt("speed").onchange=e=>it.speed=+e.target.value,dt("scrub").oninput=e=>jn(+e.target.value/1e3*it.plan.total),document.querySelectorAll("[data-cam]").forEach(e=>e.onclick=()=>Lr(e.dataset.cam)),dt("tDxf").onclick=()=>{it.showDxf=!it.showDxf,m0.visible=it.showDxf,dt("tDxf").setAttribute("aria-pressed",String(it.showDxf))},dt("tRoute").onclick=()=>{it.showRoute=!it.showRoute,Ji.visible=it.showRoute,dt("tRoute").setAttribute("aria-pressed",String(it.showRoute))},document.querySelectorAll(".tabs button").forEach(e=>e.onclick=()=>{document.querySelectorAll(".tabs button").forEach(n=>n.setAttribute("aria-selected",String(n===e))),["conj","sum","cfg"].forEach(n=>dt("pane-"+n).classList.toggle("hidden",n!==e.dataset.tab)),e.dataset.tab==="sum"&&requestAnimationFrame(go),p0("ea211.tab",e.dataset.tab)}),dt("mLeft").onclick=()=>{dt("app").classList.remove("inspection-view");dt("left").classList.toggle("open"),dt("right").classList.remove("open")},dt("mRight").onclick=()=>{dt("app").classList.remove("inspection-view");dt("right").classList.toggle("open"),dt("left").classList.remove("open")},W5();let i=e=>{e=Math.max(1,Math.min(equipment(it.cfg).capacity,Math.round(+e||1))),dt("qtyIn").value=e,e!==it.cfg.qty&&(it.cfg={...it.cfg,qty:e},it.playing=!1,Xs(),Oc(!1),jn(0),dt("fQty")&&(dt("fQty").value=e),fi("Carga de "+e+" conjunto"+(e>1?"s":"")+" \xB7 tempo recalculado"))};dt("vehicleType").onchange=event=>{
