@@ -563,6 +563,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></template>
     <span class="lbl">Conferir ambiente</span>
     <button class="tbtn" data-area="gate" aria-pressed="false">Portão e salas</button>
     <button class="tbtn" data-area="facade" aria-pressed="false">Fachada das salas</button>
+    <button class="tbtn" data-area="dispatch" aria-pressed="false">Sala de expedição</button>
     <button class="tbtn" data-area="service" aria-pressed="false">Guichê externo</button>
     <button class="tbtn" data-area="forklift" aria-pressed="false">STILL RX20-16</button>
     <button class="tbtn" data-area="truckdetail" aria-pressed="false">Caminhão Sesé</button>
@@ -5841,6 +5842,41 @@ function crewHeadwear(group, role) {
     }
     collect(material,positions,indices);
   }
+  if(role==='dispatchSenior'){
+    const white=new Ie({color:0xeeeae4,roughness:.91,side:rn});
+    const silver=new Ie({color:0xc8cbc9,roughness:.94,side:rn});
+    const crop=(t,a)=>{
+      const edge=.015+.029*Math.cos(a)-.008*Math.abs(Math.sin(a))+.003*Math.sin(9*a),s=Math.sin(t*Math.PI/2),c=Math.cos(t*Math.PI/2);
+      const volume=.0018*Math.sin(a*7+t*8)*s;
+      return [(.091+volume)*s*Math.sin(a),edge+(.153-edge)*c**.78+.004*Math.sin(a*3)*s*c,.012+(.117+volume)*s*Math.cos(a)];
+    };
+    sheet(white,22,64,(t,u)=>crop(t,u*tau));
+    for(let k=0;k<72;k++){
+      const a=k/72*tau;
+      line(k%3?silver:white,sample(14,t=>{const p=crop(.13+.86*t,a+.16*(1-t)+.018*Math.sin(t*8+k));p[0]*=1.006;p[1]+=.0008;p[2]+=.0007;return p;}),.00055);
+    }
+    for(let k=0;k<8;k++)line(white,sample(12,t=>crop(.56+.42*t,-.6+k*.13+.12*(1-t))),.0024);
+    const crease=new Ie({color:0x946e59,roughness:.93});crease.name='dispatch_age_lines';
+    const face=crewHeadResources.inbound.face,vertices=face.attributes.position,indices=face.index;
+    // Project subtle creases onto the existing face rather than floating in front of it.
+    const skinPoint=(x,y)=>{
+      let z=-Infinity;
+      for(let k=0;k<indices.count;k+=3){
+        const a=indices.getX(k),b=indices.getX(k+1),c=indices.getX(k+2);
+        const ax=vertices.getX(a),ay=vertices.getY(a),bx=vertices.getX(b),by=vertices.getY(b),cx=vertices.getX(c),cy=vertices.getY(c);
+        const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(d)<1e-12)continue;
+        const u=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/d,v=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/d,w=1-u-v;
+        if(u>=0&&v>=0&&w>=0)z=Math.max(z,u*vertices.getZ(a)+v*vertices.getZ(b)+w*vertices.getZ(c));
+      }
+      return Number.isFinite(z)?[x,y,z+.00045]:null;
+    };
+    const expression=points=>{const projected=points.map(([x,y])=>skinPoint(x,y)).filter(Boolean);if(projected.length>2)line(crease,projected,.00035);};
+    for(const y of [.039,.049,.059])expression(sample(18,t=>{const x=-.046+t*.092;return[x,y+.002*Math.cos(t*Math.PI*2)]}));
+    for(const s of[-1,1]){
+      for(const slope of[-.22,0,.22])expression(sample(8,t=>[s*(.059+t*.016),-.003+slope*t*.035]));
+      expression(sample(12,t=>[s*(.027+t*.013),-.027-t*.036]));
+    }
+  }else{
   sheet(cap,18,48,(t,a)=>crown(t,a*tau));
   line(edge,sample(48,a=>crown(1,a*tau)).slice(0,-1),.0018,true);
   for(let j=0;j<6;j++) line(seam,sample(23,t=>{const p=crown(.03+.95*t,j*tau/6);p[1]+=.00055;return p;}),.00046);
@@ -5852,16 +5888,17 @@ function crewHeadwear(group, role) {
   sheet(cap,8,36,bill);
   line(edge,sample(40,u=>bill(1,u)),.0016);
   for(const t of [.82,.91]) line(seam,sample(40,u=>{const p=bill(t,u);p[1]+=.0006;return p;}),.00040);
+  }
   // Wraparound clear safety lenses follow the bridge and taper towards the ears.
   const wrap=(x)=>.131-(role==='operator'?.004:0)-.034*(Math.abs(x)/.07)**1.8;
   for (const s of [-1,1]) {
     const lens=Array.from({length:48},(_,i)=>{
       const a=tau*i/48,c=Math.cos(a),b=Math.sin(a);
       const x=s*(.037+.0305*Math.sign(c)*Math.abs(c)**.69*(.96+.07*b));
-      const y=.001+.018*Math.sign(b)*Math.abs(b)**.73-.002*c;
+      const y=.001+(role==='dispatchSenior'?.023:.018)*Math.sign(b)*Math.abs(b)**.73-.002*c;
       return [x,y,wrap(x)+y*.11];
     });
-    line(frame,lens,.00145,true);
+    line(frame,lens,role==='dispatchSenior'?.0021:.00145,true);
     const center=[s*.037,.001,wrap(.037)+.0009], pos=[...center,...lens.flat()], ix=[];
     for(let i=0;i<lens.length;i++)ix.push(0,i+1,(i+1)%lens.length+1);
     collect(glass,pos,ix);
@@ -5870,7 +5907,7 @@ function crewHeadwear(group, role) {
   line(frame,sample(16,t=>{const x=-.008+t*.016;return[x,.005+.004*Math.sin(t*Math.PI),wrap(x)+.001];}),.0015);
   for(const [material,geometries] of parts) {
     const mesh=new ne(Pt(geometries),material);
-    mesh.name=material===glass?'Lentes de proteção':material===frame?'Armação dos óculos':'Boné azul';
+    mesh.name=material===glass?'Lentes de proteção':material===frame?'Armação dos óculos':material.name==='dispatch_age_lines'?'Linhas de expressão':role==='dispatchSenior'?'Cabelo curto branco':'Boné azul';
     mesh.castShadow=material!==glass;mesh.receiveShadow=material!==glass;group.add(mesh);
   }
 }
@@ -5879,7 +5916,7 @@ function crewBlinkAt(time, period) {
   return phase<.20 ? Math.sin(Math.PI*phase/.20)**1.5 : 0;
 }
 function buildCrewHead(role) {
-  const group=new le(), asset=crewHeadResources[role];
+  const group=new le(), asset=crewHeadResources[role==='dispatchSenior'?'inbound':role];
   function mesh(name,geo,material) {
     const part=new ne(geo,new Ie(material));
     part.name=name;part.castShadow=true;part.receiveShadow=true;group.add(part);return part;
@@ -5887,9 +5924,9 @@ function buildCrewHead(role) {
   const skin=mesh('Pele e pálpebras',asset.face,{map:asset.skinMap,bumpMap:asset.relief,bumpScale:.00030,roughness:.61});
   mesh('Olhos',asset.eyes,{map:asset.eyeTexture,roughness:.20,alphaTest:.42});
   let beard;
-  if (asset.hair) {
+  if (asset.hair && role!=='dispatchSenior') {
     mesh('Cabelo preso',asset.hair,{map:asset.hairMap,color:role==='outbound'?0x41322e:0x73503d,roughness:.79,side:rn,alphaTest:.40});
-  } else {
+  } else if(asset.whiskers) {
     beard=mesh('Fios da barba',asset.whiskers,{roughness:.91,vertexColors:true,side:rn});
     beard.castShadow=false;
   }
@@ -5902,7 +5939,7 @@ function Ac(withVest=true,role='outbound'){
   // Local modeling axes: +Z face, X left/right. Public group still faces +X.
   const group=new le(),facing=new le();group.name='SESE_WORKER';facing.rotation.y=Math.PI/2;group.add(facing);
   const mat=(name,color,roughness=.65,metalness=0)=>{const m=new Ie({color,roughness,metalness});m.name=name;return m;};
-  const tones=role==='outbound'?[0xa66f50,0x925f47,0xb98169]:role==='inbound'?[0xc08a6c,0xac735b,0xd29d86]:role==='operator'?[0xb58062,0x94634d,0xc8967c]:role==='driver'?[0xd29d7a,0xb47d61,0xe5b99d]:[0xf3b28a,0xc58060,0xf6c7a8];
+  const tones=role==='outbound'?[0xa66f50,0x925f47,0xb98169]:role==='inbound'||role==='dispatchSenior'?[0xc08a6c,0xac735b,0xd29d86]:role==='operator'?[0xb58062,0x94634d,0xc8967c]:role==='driver'?[0xd29d7a,0xb47d61,0xe5b99d]:[0xf3b28a,0xc58060,0xf6c7a8];
   const skin=mat('worker_skin',tones[0],.66),skinFold=mat('worker_skin_folds',tones[1],.75),nail=mat('worker_nails',tones[2],.46);
   const navy=mat('worker_navy_cotton',0x203b66,.76),navyLight=mat('worker_cuff',0x2d4b78,.82),navySeam=mat('worker_shirt_stitch',0x456187,.85);
   const yellow=mat('worker_lime_vest',0xe3f313,.58),yellowEdge=mat('worker_vest_piping',0x9aaa17,.7),reflect=mat('worker_reflective_tape',0xd4d7d5,.45,.18);
@@ -6440,6 +6477,7 @@ var Kn=O.trailer,_o=Kn.y1-Kn.y0,zn=i=>Kn.y0+(_o-(_o-.75)*i),vn=i=>Kn.y1-(_o-(_o-
   if(!body||!body.grp.visible)continue;
   const opening=deck<activeDeck?1:deck>activeDeck?0:n;
   body._fA!==opening&&(body.setCurtain("A",opening),body._fA=opening),body._fB!==s&&(body.setCurtain("B",s),body._fB=s),body.trav.forEach((h,u)=>{let p=Tc(deck<activeDeck?1:deck>activeDeck?0:c[u]),m=new C(Kn.x0+.04,Kn.deck,-h.y),g=new C(29.15,.05,-(h.y+1.3));h.m.position.lerpVectors(m,g,p),a0.set(p*Math.PI/2,0,0),h.m.rotation.copy(a0),p>0&&p<1&&(h.m.position.y+=Math.sin(p*Math.PI)*.6)})}}const crossingActors = {};
+let dispatchOfficeVisitor=null;
 function createPedestrians(scene) {
   for (const role of ['outbound','inbound']) {
     const actor=Ac(true,role);
@@ -6447,6 +6485,15 @@ function createPedestrians(scene) {
     scene.add(actor.group);
     crossingActors[role]=actor;
   }
+  dispatchOfficeVisitor=Ac(true,'dispatchSenior');
+  dispatchOfficeVisitor.group.name='SENHORA_SALA_EXPEDICAO';
+  dispatchOfficeVisitor.group.position.set(22.25,0,-50.62);
+  dispatchOfficeVisitor.group.rotation.y=Math.PI/2;
+  dispatchOfficeVisitor.group.scale.set(.92,.96,.94);
+  dispatchOfficeVisitor.rig.torso.rotation.x=.045;
+  dispatchOfficeVisitor.rig.head.rotation.x=.08;
+  for(const arm of dispatchOfficeVisitor.rig.arms){arm.shoulder.rotation.x=-.12;arm.elbow.rotation.x=-.25;}
+  scene.add(dispatchOfficeVisitor.group);
   return crossingActors.outbound;
 }
 function pedestrianCrossing(pose, progress) {
@@ -6596,6 +6643,7 @@ var l0=0,Cc=null,Er=[0,0],Pc=!1,n4=performance.now();function v0(){let i=Math.mi
  else{s=g5(n,e);s._prev=Cc,es.set(s,i),Cc={x:s.x,y:s.y},es.root.updateMatrixWorld(!0),P5(e,s),Qi(e);r=h0(n,e);D5(e,r?r.idx:0);let a=s.phase&&s.phase.c>=0?s.phase.c:s.phase&&s.phase.kind==="sider"?0:-1;a!==Nc&&U5(a),O5(i||.016,s);if(es.op)es.op.group.visible=it.cam!=="cab"}
  const eyeTime=performance.now()*.001;
  es.op.updateFace(Be,eyeTime,4.6);Qe.updateFace(Be,eyeTime+1.4,5.3);
+  if(dispatchOfficeVisitor){dispatchOfficeVisitor.updateFace(Be,eyeTime+2.2,5.9);dispatchOfficeVisitor.rig.torso.rotation.x=.045+Math.sin(eyeTime*.8)*.003;}
  let o=it.cam==="cab";if(es.op)es.op.group.visible=!o;let l=Be.position.y>8.9;for(let u of ho.userData.roofHide)u.visible=!l;let c=Be.position.y>24;for(let u of ho.userData.ceiling)u.visible=!c;ho.userData.wallUpper.visible=!l;for(const q of [...(ho.userData.perimeterUpper||[]),...(ho.userData.cutaway||[])])q.visible=!l;In?In.render():Ye.render(be,Be);let h=performance.now();(t||h-l0>90)&&(l0=h,it.manual&&it.manual.active?RXM2(s):B5(s,r))}function syncVehicle(){
   if(!uo)return;
   const active=it.cfg.vehicle==="bitrem";
@@ -6716,7 +6764,7 @@ let t=i.customLanes.slice();dt("fLanes").querySelectorAll("button").forEach(e=>e
   if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitAreaNav);for(const id of ['top','sceneToolbar','transport'])observer.observe(dt(id))}
  window.addEventListener('resize',fitAreaNav);fitAreaNav();
 
- const views={gate:[[17.3,3.3,-47.4],[25.7,1.9,-49.8]],facade:[[22.0,2.2,-48.4],[10.5,1.9,-51.16]],service:[[29.85,2.35,-48.7],[27.33,1.75,-52.05]],truckdetail:[[37.5,3.2,-55.5],[32.1,2,-50.7]]};
+ const views={gate:[[17.3,3.3,-47.4],[25.7,1.9,-49.8]],facade:[[22.0,2.2,-48.4],[10.5,1.9,-51.16]],dispatch:[[23.8,1.9,-48.6],[22.25,1.1,-50.85]],service:[[29.85,2.35,-48.7],[27.33,1.75,-52.05]],truckdetail:[[37.5,3.2,-55.5],[32.1,2,-50.7]]};
  document.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>{let v=views[b.dataset.area];if(b.dataset.area==='forklift'){const p=es.root.position;v=[[p.x+4.2,p.y+2.6,p.z+4.4],[p.x,p.y+1.10,p.z]];}it.playing=false;Xs();Lr("orbit");Be.position.set(...v[0]);fn.target.set(...v[1]);mo.copy(fn.target);Be.fov=58;Be.updateProjectionMatrix();fn.update();document.querySelectorAll("[data-area]").forEach(q=>q.setAttribute("aria-pressed",String(q===b)));});
  dt("areaPanels").onclick=()=>{const hidden=dt("app").classList.toggle("inspection-view");dt("areaPanels").textContent=hidden?"Mostrar painéis":"Ocultar painéis";dt("areaPanels").setAttribute("aria-pressed",String(!hidden));};
 dt("bPlay").onclick=()=>{it.t>=it.plan.total-1e-6&&(it.t=0),it.playing=!it.playing,it.playing&&Lr("process"),Xs()},dt("bNextE").onclick=()=>oo(1),dt("bPrevE").onclick=()=>oo(-1),dt("bNextC").onclick=()=>lo(1),dt("bPrevC").onclick=()=>lo(-1),dt("speed").onchange=e=>it.speed=+e.target.value,dt("scrub").oninput=e=>jn(+e.target.value/1e3*it.plan.total),document.querySelectorAll("[data-cam]").forEach(e=>e.onclick=()=>Lr(e.dataset.cam)),dt("tDxf").onclick=()=>{it.showDxf=!it.showDxf,m0.visible=it.showDxf,dt("tDxf").setAttribute("aria-pressed",String(it.showDxf))},dt("tRoute").onclick=()=>{it.showRoute=!it.showRoute,Ji.visible=it.showRoute,dt("tRoute").setAttribute("aria-pressed",String(it.showRoute))},document.querySelectorAll(".tabs button").forEach(e=>e.onclick=()=>{document.querySelectorAll(".tabs button").forEach(n=>n.setAttribute("aria-selected",String(n===e))),["conj","sum","cfg"].forEach(n=>dt("pane-"+n).classList.toggle("hidden",n!==e.dataset.tab)),e.dataset.tab==="sum"&&requestAnimationFrame(go),p0("ea211.tab",e.dataset.tab)}),dt("mLeft").onclick=()=>{dt("app").classList.remove("inspection-view");dt("left").classList.toggle("open"),dt("right").classList.remove("open")},dt("mRight").onclick=()=>{dt("app").classList.remove("inspection-view");dt("right").classList.toggle("open"),dt("left").classList.remove("open")},W5();let i=e=>{e=Math.max(1,Math.min(equipment(it.cfg).capacity,Math.round(+e||1))),dt("qtyIn").value=e,e!==it.cfg.qty&&(it.cfg={...it.cfg,qty:e},it.playing=!1,Xs(),Oc(!1),jn(0),dt("fQty")&&(dt("fQty").value=e),fi("Carga de "+e+" conjunto"+(e>1?"s":"")+" \xB7 tempo recalculado"))};dt("vehicleType").onchange=event=>{
