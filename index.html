@@ -379,6 +379,7 @@ body.mobile-ui #manualTouch:not([hidden]){display:block}
 #manualTouch .manual-touch-load{border-color:rgba(240,104,44,.8)}
 @media(max-height:440px){.manual-touch-drive,.manual-touch-lift{gap:3px;bottom:calc(var(--mobile-dock-height,100px) + 6px)}.manual-touch-drive{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}.manual-touch-lift{grid-template-rows:repeat(3,44px)}#manualTouch .manual-touch-btn{height:44px;border-radius:10px}}
 
+#pane-cfg [hidden]{display:none!important}
 </style>
 
 <template id="montserratLicense"><pre>Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)
@@ -6450,6 +6451,71 @@ function bindManualTouchControls(){
 }
 
 
+const localDayClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone:'America/Sao_Paulo', hourCycle:'h23', hour:'2-digit', minute:'2-digit', second:'2-digit'
+});
+const dayClock = {mode:'live', start:0, since:0, next:0, controls:null};
+function formatDayTime(second){
+  return [Math.floor(second/3600), Math.floor(second/60)%60, second%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function bindDayClock(){
+  const mode=dt('dayMode'), slider=dt('daySeek'), run=dt('dayRun'), output=dt('dayTime');
+  dayClock.controls={mode, slider, run, output};
+  mode.value=dayClock.mode;
+  function refresh(){dayClock.next=0; updateDayClock(performance.now());}
+  mode.onchange=()=>{
+    dayClock.mode=mode.value;
+    dayClock.start=0;
+    dayClock.since=0;
+    refresh();
+  };
+  slider.oninput=()=>{dayClock.start=Number(slider.value);dayClock.since=0;refresh();};
+  run.onclick=()=>{
+    const now=performance.now();
+    if(dayClock.since){
+      dayClock.start=simulatedSecond(now);
+      dayClock.since=0;
+    }else{
+      if(dayClock.start>=86399)dayClock.start=0;
+      dayClock.since=now;
+    }
+    refresh();
+  };
+  refresh();
+}
+function simulatedSecond(now){
+  return Math.min(86399,dayClock.start+(dayClock.since?Math.floor((now-dayClock.since)*0.72):0));
+}
+function updateDayClock(now){
+  if(now<dayClock.next || !Mn || !n0)return;
+  dayClock.next=now+(dayClock.since?60:200);
+  const live=dayClock.mode==='live';
+  const stamp=live?localDayClock.format(new Date()):formatDayTime(simulatedSecond(now));
+  const [h,m,s]=stamp.split(':').map(Number);
+  const second=h*3600+m*60+s;
+  if(!live && second===86399){dayClock.start=second;dayClock.since=0;}
+  const angle=(second/86400-.25)*2*Math.PI;
+  const height=Math.sin(angle);
+  const daylight=Math.min(1,Math.max(0,(height+.16)/.55));
+  const sun=Math.max(0,height);
+  be.background.setHex(0x142239).lerp(newDaySky,daylight);
+  be.fog.color.copy(be.background);
+  Mn.color.setHex(0xffac73).lerp(noonSun,Math.min(1,sun*2));
+  Mn.intensity=.10+3.20*sun;
+  Mn.position.set(16+46*Math.cos(angle),19+43*sun,-14);
+  n0.intensity=.28+.34*daylight;
+  Ye.toneMappingExposure=.75+.25*daylight;
+  const controls=dayClock.controls;
+  if(!controls)return;
+  controls.output.textContent=stamp;
+  controls.slider.parentElement.hidden=live;
+  controls.run.hidden=live;
+  controls.slider.value=second;
+  controls.slider.setAttribute('aria-valuetext',stamp);
+  controls.run.textContent=dayClock.since?'Pausar ciclo':second===86399?'Repetir ciclo':'Reproduzir ciclo';
+}
+const newDaySky=new zt(12174537), noonSun=new zt(16774116);
+
 async function C5(){
 document.body.classList.toggle('mobile-ui',seseMobileQuery());
 if(document.fonts){
@@ -6712,6 +6778,7 @@ function Rc(){
 var l0=0,Cc=null,Er=[0,0],Pc=!1,n4=performance.now();function v0(){let i=Math.min(.1,R5.getDelta());if(it.playing)signalScheduledExit(it.t, Math.min(it.t+i*it.speed,it.plan.total));if(it.playing&&(it.t+=i*it.speed,it.t>=it.plan.total&&(it.t=it.plan.total,it.playing=!1,Xs(),fi("Plano conclu\xEDdo \xB7 "+it.plan.conj.length+" conjuntos no veículo"))),Ir(i),!Pc&&(Er[0]+=i,Er[1]++,Er[0]>5)){Pc=!0;let t=Er[1]/Er[0];t<24&&it.quality==="ultra"?(Cr("high"),fi("Qualidade ajustada para Alta ("+t.toFixed(0)+" fps)")):t<18&&it.quality==="high"&&(Cr("medium"),fi("Qualidade ajustada para M\xE9dia"))}}function Ir(i,t){let e=it.t,n=it.plan,s,r;
  if(it.manual&&it.manual.active){s=RXM1(i||.016);es.set(s,i);if(it.manual.loadedUnit){es.anchor.position.set(.64,-.12,0);es.anchor.updateWorldMatrix(!0,!1);fo(it.manual.loadedUnit,es.anchor.matrixWorld);_0()}es.carriage&&(es.carriage.position.z=it.manual.lateral),es.root.updateMatrixWorld(!0);if(es.op)es.op.group.visible=it.cam!=="cab";O5(i||.016,s);RXM2(s);r=null}
  else{s=g5(n,e);s._prev=Cc,es.set(s,i),Cc={x:s.x,y:s.y},es.root.updateMatrixWorld(!0),P5(e,s),Qi(e);r=h0(n,e);D5(e,r?r.idx:0);let a=s.phase&&s.phase.c>=0?s.phase.c:s.phase&&s.phase.kind==="sider"?0:-1;a!==Nc&&U5(a),O5(i||.016,s);if(es.op)es.op.group.visible=it.cam!=="cab"}
+ updateDayClock(performance.now());
  updateDriveSound(s);
  const eyeTime=performance.now()*.001;
  es.op.updateFace(Be,eyeTime,4.6);Qe.updateFace(Be,eyeTime+1.4,5.3);
@@ -6766,10 +6833,14 @@ function Oc(i){syncVehicle();it.plan=m5(it.cfg);for(let t of it.plan.conj){t.elT
     <div><button class="btn primary" id="fApply">Aplicar e reiniciar a simula\xE7\xE3o</button></div>
   </div>
   <div class="section form"><h3>Visualiza\xE7\xE3o</h3>
+    <label>Iluminação<select id="dayMode"><option value="live">Hora atual de São Carlos</option><option value="sim">Simular horário</option></select></label>
+    <p>Horário da cena <strong id="dayTime"></strong></p>
+    <label hidden>Horário simulado<input type="range" id="daySeek" min="0" max="86399" step="1"></label>
+    <button hidden type="button" id="dayRun" title="Percorrer 24 horas em 2 minutos">Reproduzir ciclo</button>
     <label>Qualidade gr\xE1fica<select id="quality"><option value="ultra">Ultra realista \xB7 oclus\xE3o de ambiente, sombras 4K, bloom</option><option value="high">Alta \xB7 sombras 2K, bloom</option><option value="medium">M\xE9dia \xB7 sombras, sem p\xF3s-processamento</option><option value="low">Leve \xB7 sem sombras</option></select></label>
     <p class="note">Controles: W/S tração · A/D direção · E/Q garfos · R/T torre · J/K deslocamento lateral · F carga · Espaço freio · Shift precisão · B buzina · L faróis · C/1–5 câmeras.</p>
     <p class="note">Na estrat\xE9gia representativa, cada rota contribui com a pilha da frente, alternando metade leste e metade oeste; \xE9 a que melhor reproduz a m\xE9dia da folha (28,66 m). As rotas completas mostram o melhor e o pior caso.</p>
-  </div>`,dt("quality").value=it.quality,dt("quality").onchange=e=>{Cr(e.target.value),Pc=!0},dt("fStrat").onchange=e=>{dt("fLanesWrap").classList.toggle("hidden",e.target.value!=="custom");dt("fPositionsWrap").classList.toggle("hidden",e.target.value!=="manual");if(e.target.value==="manual")drawPositions()};
+  </div>`,bindDayClock(),dt("quality").value=it.quality,dt("quality").onchange=e=>{Cr(e.target.value),Pc=!0},dt("fStrat").onchange=e=>{dt("fLanesWrap").classList.toggle("hidden",e.target.value!=="custom");dt("fPositionsWrap").classList.toggle("hidden",e.target.value!=="manual");if(e.target.value==="manual")drawPositions()};
 let positions=new Set(i.manualPositions||[]);
 const drawPositions=()=>{
  const cap=equipment(it.cfg).capacity;
