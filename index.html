@@ -4924,7 +4924,7 @@ let s=e.map((f,d)=>{
     pushedBy:loadRole==="lead"?d+1:null,pushes:loadRole==="push"?d-1:null};
 });s.forEach(f=>{f.pk=h5(f.st,f.carry)});let r=[],a=0,o=i.allowance,l=f=>(f.t0=a,f.dur=f.elems.reduce((d,v)=>d+v.tmu,0)*Dn,a+=f.dur,r.push(f),f),c=[];if(i.sider)for(let deck=0;deck<equipment(i).decks;deck++)for(let f of Dc){let d=Dr[f-1];c.push(l({kind:"sider",c:-1,label:d.d,elems:[{n:d.n,tmu:d.tot*Uc,sheet:"sider"}],sider:d.n,deck}))}let h=s.length?{p:s[0].pk.pre.slice(),h:s[0].pk.heading}:{p:[O.park.x,O.park.y],h:O.park.h},u={p:h.p.slice(),h:h.h};for(let f of s){let d=f.pk,v=f.slot.y,_=s[f.i+1]?s[f.i+1].pk:null,y=u5(d,v),T=d5(v,_),S=Gs(d.ret,d.aisle),E=S+$n(y.inside),D=$n(y.outside),M=$n(T.outside),b=$n(T.inside),U=Ln(y.inside)+Ln(y.outside),L=Ln(T.outside)+Ln(T.inside),H={14:E,21:D,22:U,40:M,41:b,45:L},A={};for(let ft of So){let bt=ft.tot;(ft.n===14||ft.n===21||ft.n===40||ft.n===41)&&(bt=ft.tmu*H[ft.n]),(ft.n===22||ft.n===45)&&(bt=ft.tmu*H[ft.n]),!i.pedestrians&&c5.has(ft.n)&&(bt=0),A[ft.n]=bt}let B=Object.values(A).reduce((ft,bt)=>ft+bt,0);Object.assign(f,{dInL:E,dOutL:D,dOutE:M,dInE:b,turnsL:U,turnsE:L,el:A,tmu:B,tn:B*Dn,ts:B*Dn*(1+o),Q:H});let z=(ft,bt)=>l({kind:"cycle",c:f.i,elems:ft,...bt}),tt=d.s,j=tt.dir;z([{n:1,tmu:A[1]},{n:2,tmu:A[2]}],{label:"Alinhar a 90\xB0 com a pilha",prims:[{t:"wig",p:d.pre,h:d.heading}],fork:[.08,.08],tilt:[0,0]}),z([{n:3,tmu:A[3]},{n:4,tmu:A[4]}],{label:"Introduzir os garfos",prims:[{t:"mv",a:d.pre,b:d.ins,d:Gs(d.pre,d.ins),h:d.heading,rev:!1}],fork:[.08,.08],tilt:[0,0]}),z([{n:5,tmu:A[5]},{n:6,tmu:A[6]}],{label:"Elevar a pilha",prims:[],fork:[.08,.22],tilt:[0,0],pickAt:"start"}),z([{n:7,tmu:A[7]},{n:8,tmu:A[8]}],{label:"Inclinar o mastro",prims:[],fork:[.22,.22],tilt:[0,1]}),z([{n:9,tmu:A[9]},{n:10,tmu:A[10]}],{label:"Retirar a pilha da rota",prims:[{t:"mv",a:d.ins,b:d.ret,d:Gs(d.ins,d.ret),h:d.heading,rev:!0}],fork:[.22,.3],tilt:[1,1]});let W=new Rr(d.ret,d.heading);W.to(d.aisle[0],d.aisle[1],!0);let X=W.prims,J={t:"rot",p:d.aisle,h0:d.heading,h1:d.heading+Tr(he.N-d.heading),curve:!1};z([{n:11,tmu:A[11]},{n:14,tmu:on.inL*S,part:!0}],{label:"Recuar e acertar a dire\xE7\xE3o",prims:[...X.map(ft=>({...ft,w:on.inL*ft.d})),{...J,w:A[11]}],fork:[.3,.3],tilt:[1,1]});let Z=y.inside,k=Ln(Z),Q=Ln(y.outside),ct=A[22]/Math.max(1,U),mt=(ft,bt,At)=>ft.map(ie=>({...ie,w:ie.t==="mv"?bt*ie.d:ie.curve?At:30})),Mt=on.inL*$n(Z);z([{n:12,tmu:A[12]},{n:13,tmu:A[13]},{n:14,tmu:Mt,part:!0},{n:22,tmu:ct*k,part:!0}],{label:"Transportar pelos corredores",prims:mt(Z,on.inL,ct),fork:[.3,.3],tilt:[1,1],ease:"both"});
 if(i.pedestrians)z([{n:15,tmu:A[15]},{n:16,tmu:A[16]},{n:17,tmu:A[17]}],{label:"Parada: pedestre na ida",prims:[],fork:[.3,.3],tilt:[1,1],ped:"outbound"});
-z([{n:18,tmu:A[18]},{n:19,tmu:A[19]},{n:20,tmu:A[20]}],{label:"Parada no acesso \xE0 passagem",prims:[],fork:[.3,.3],tilt:[1,1],door:!0}),z([{n:21,tmu:A[21]},{n:22,tmu:ct*Q,part:!0},{n:23,tmu:A[23]}],{label:"Transpor a passagem e seguir pela lateral",prims:mt(y.outside,on.outL,ct),fork:[.3,.3],tilt:[1,1],ease:"both"});let loadHeading=he.E,Tt=[O.outX,v],Rt=v>O.doorY?he.N:he.S,St=v>O.doorY?he.S:he.N;z([{n:24,tmu:A[24]}],{label:"Alinhar com a posi\xE7\xE3o de carga",prims:[{t:"rot",p:Tt,h0:Rt,h1:Rt+Tr(loadHeading-Rt),curve:!1}],fork:[.3,.3],tilt:[1,1]}),z([{n:25,tmu:A[25]},{n:26,tmu:A[26]}],{label:"Elevar at\xE9 a carroceria",prims:[],fork:[.3,O.trailer.deck+.16],tilt:[1,1]}),z([{n:27,tmu:A[27]},{n:28,tmu:A[28]}],{label:"Retornar a inclina\xE7\xE3o do mastro",prims:[],fork:[O.trailer.deck+.16,O.trailer.deck+.16],tilt:[1,0]});let cargoOffset=O.fl.face+O.fl.stackLen/2,Nt=[O.rowNear-cargoOffset,v];
+z([{n:18,tmu:A[18]},{n:19,tmu:A[19]},{n:20,tmu:A[20]}],{label:"Parada no acesso \xE0 passagem",prims:[],fork:[.3,.3],tilt:[1,1],door:!0}),z([{n:21,tmu:A[21]},{n:22,tmu:ct*Q,part:!0},{n:23,tmu:A[23]}],{label:"Transpor a passagem e seguir pela lateral",gateExit:true,prims:mt(y.outside,on.outL,ct),fork:[.3,.3],tilt:[1,1],ease:"both"});let loadHeading=he.E,Tt=[O.outX,v],Rt=v>O.doorY?he.N:he.S,St=v>O.doorY?he.S:he.N;z([{n:24,tmu:A[24]}],{label:"Alinhar com a posi\xE7\xE3o de carga",prims:[{t:"rot",p:Tt,h0:Rt,h1:Rt+Tr(loadHeading-Rt),curve:!1}],fork:[.3,.3],tilt:[1,1]}),z([{n:25,tmu:A[25]},{n:26,tmu:A[26]}],{label:"Elevar at\xE9 a carroceria",prims:[],fork:[.3,O.trailer.deck+.16],tilt:[1,1]}),z([{n:27,tmu:A[27]},{n:28,tmu:A[28]}],{label:"Retornar a inclina\xE7\xE3o do mastro",prims:[],fork:[O.trailer.deck+.16,O.trailer.deck+.16],tilt:[1,0]});let cargoOffset=O.fl.face+O.fl.stackLen/2,Nt=[O.rowNear-cargoOffset,v];
 if(f.loadRole==="push"){
   const contact=[O.rowNear-O.fl.stackLen-cargoOffset,v];
   const approachLength=Gs(Tt,contact),pushLength=Gs(contact,Nt);
@@ -6709,9 +6709,10 @@ function Rc(){
   yo();
 }
 
-var l0=0,Cc=null,Er=[0,0],Pc=!1,n4=performance.now();function v0(){let i=Math.min(.1,R5.getDelta());if(it.playing&&(it.t+=i*it.speed,it.t>=it.plan.total&&(it.t=it.plan.total,it.playing=!1,Xs(),fi("Plano conclu\xEDdo \xB7 "+it.plan.conj.length+" conjuntos no veículo"))),Ir(i),!Pc&&(Er[0]+=i,Er[1]++,Er[0]>5)){Pc=!0;let t=Er[1]/Er[0];t<24&&it.quality==="ultra"?(Cr("high"),fi("Qualidade ajustada para Alta ("+t.toFixed(0)+" fps)")):t<18&&it.quality==="high"&&(Cr("medium"),fi("Qualidade ajustada para M\xE9dia"))}}function Ir(i,t){let e=it.t,n=it.plan,s,r;
+var l0=0,Cc=null,Er=[0,0],Pc=!1,n4=performance.now();function v0(){let i=Math.min(.1,R5.getDelta());if(it.playing)signalScheduledExit(it.t, Math.min(it.t+i*it.speed,it.plan.total));if(it.playing&&(it.t+=i*it.speed,it.t>=it.plan.total&&(it.t=it.plan.total,it.playing=!1,Xs(),fi("Plano conclu\xEDdo \xB7 "+it.plan.conj.length+" conjuntos no veículo"))),Ir(i),!Pc&&(Er[0]+=i,Er[1]++,Er[0]>5)){Pc=!0;let t=Er[1]/Er[0];t<24&&it.quality==="ultra"?(Cr("high"),fi("Qualidade ajustada para Alta ("+t.toFixed(0)+" fps)")):t<18&&it.quality==="high"&&(Cr("medium"),fi("Qualidade ajustada para M\xE9dia"))}}function Ir(i,t){let e=it.t,n=it.plan,s,r;
  if(it.manual&&it.manual.active){s=RXM1(i||.016);es.set(s,i);if(it.manual.loadedUnit){es.anchor.position.set(.64,-.12,0);es.anchor.updateWorldMatrix(!0,!1);fo(it.manual.loadedUnit,es.anchor.matrixWorld);_0()}es.carriage&&(es.carriage.position.z=it.manual.lateral),es.root.updateMatrixWorld(!0);if(es.op)es.op.group.visible=it.cam!=="cab";O5(i||.016,s);RXM2(s);r=null}
  else{s=g5(n,e);s._prev=Cc,es.set(s,i),Cc={x:s.x,y:s.y},es.root.updateMatrixWorld(!0),P5(e,s),Qi(e);r=h0(n,e);D5(e,r?r.idx:0);let a=s.phase&&s.phase.c>=0?s.phase.c:s.phase&&s.phase.kind==="sider"?0:-1;a!==Nc&&U5(a),O5(i||.016,s);if(es.op)es.op.group.visible=it.cam!=="cab"}
+ updateDriveSound(s);
  const eyeTime=performance.now()*.001;
  es.op.updateFace(Be,eyeTime,4.6);Qe.updateFace(Be,eyeTime+1.4,5.3);
   if(dispatchOfficeVisitor){dispatchOfficeVisitor.updateFace(Be,eyeTime+2.2,5.9);dispatchOfficeVisitor.rig.torso.rotation.x=.02+Math.sin(eyeTime*.8)*.003;}
@@ -6856,12 +6857,69 @@ var mKeys=Object.create(null),mLast=0,mHornUntil=0,mAudio=null;
 function RXM0(){return it.manual||(it.manual={active:!1,init:!1,x:25.4,y:30,h:Math.PI/2,fork:.08,tilt:0,lateral:0,speed:0,steer:0,carrying:!1,loadKg:0,lights:!1,blocked:!1,warn:"",loadedUnit:null})}
 function RXM3(){if(!it.plan||!es)return;let m=RXM0(),p=g5(it.plan,it.t||0);m.init=!0;m.x=p.x;m.y=p.y;m.h=p.h;m.fork=p.fork||.08;m.tilt=p.tilt||0;m.lateral=0;m.speed=0;m.steer=0;m.carrying=!1;m.loadKg=0;m.loadedUnit=null;m.blocked=!1;m.warn="";m.active=!0;it.playing=!1;try{Xs()}catch{}let q=document.getElementById("manualHud");q&&q.classList.add("on")}
 function RXM4(x,y,c){let r=.74;if(x<-.9+r||x>37.2-r||y<8.15+r||y>70.2-r)return"Limite físico da área de operação";if(x>O.wallX-r&&x<O.wallX+r&&(y<O.doorY0+r||y>O.doorY1-r))return"Parede leste: utilize a abertura de passagem";if(x<27.34+r&&y>51.06-r&&y<53.56+r)return"Salas: acesso de pedestres";if(((Math.abs(x-28.08)<r+.04&&y>50.71-r&&y<55.14+r)||(Math.abs(y-50.75)<r+.04&&x>27.43-r&&x<28.12+r)))return"Proteção do guichê: acesso de pedestres";if(x>26.70-r&&x<27.24+r&&y>47.59-r&&y<49.91+r)return"Coletores junto ao portão";if(!c&&x>O.bay.x0-r&&x<O.bay.x1+r&&y>O.bay.y0-(equipment(it.cfg).decks-1)*rearOffset-r&&y<O.bay.y1+r)return"Obstáculo: área da carreta ocupada";return""}
-function RXM1(dt){let m=RXM0(),k=mKeys,prec=!!k.Shift,brake=!!k.Space,th=(k.w?1:0)-(k.s?1:0),st=(k.d?1:0)-(k.a?1:0),lift=(k.e?1:0)-(k.q?1:0),til=(k.r?1:0)-(k.t?1:0),side=(k.k?1:0)-(k.j?1:0);let vmax=(prec?.68:2.45)*(m.carrying?.62:1);let target=brake?0:th*vmax,rate=Math.abs(target)>Math.abs(m.speed)?3.1:5.5,d=target-m.speed,step=rate*dt;m.speed+=Math.max(-step,Math.min(step,d));let sr=(prec?.45:1)*dt;m.steer+=Math.max(-sr,Math.min(sr,st-m.steer));let yaw=Math.abs(m.speed)>1e-4?m.speed/1.341*Math.tan(m.steer*.62):0;m.h+=yaw*dt;let nx=m.x+Math.cos(m.h)*m.speed*dt,ny=m.y+Math.sin(m.h)*m.speed*dt,w=RXM4(nx,ny,m.carrying);m.blocked=!!w;m.warn=w||((m.carrying&&m.fork>1.05)?"Atenção: carga elevada · reduza a altura":"");if(w){m.speed*=Math.max(0,1-8*dt)}else{m.x=nx;m.y=ny}let hs=(prec?.32:0.78)*dt;m.fork=Math.max(.08,Math.min(2.08,m.fork+lift*hs));m.tilt=Math.max(-1,Math.min(1,m.tilt+til*(prec?.28:.72)*dt));m.lateral=Math.max(-.1,Math.min(.1,m.lateral+side*(prec?.075:.14)*dt));m.lights=!!m.lights;if(es&&es.rearSteer)es.rearSteer.rotation.y=m.steer*.62;if(es&&es.wheels)for(let j=0;j<Math.min(2,es.wheels.length);j++)es.wheels[j].g.rotation.y=0;let mv=Math.abs(m.speed)>.025?(m.speed>0?1:-1):0;let pose={x:m.x,y:m.y,h:m.h,fork:m.fork,tilt:m.tilt,side:m.lateral,steer:m.steer,lights:m.lights,moving:mv,rev:m.speed<0,_prev:m._prev};m._prev={x:m.x,y:m.y};if(es&&es.blueSpot)es.blueSpot.visible=mv===1;if(es&&es.blueBack)es.blueBack.visible=mv===-1;if(es&&es.beacon)es.beacon.visible=m.lights;return pose}
+function RXM1(dt){let m=RXM0(),k=mKeys,prec=!!k.Shift,brake=!!k.Space,th=(k.w?1:0)-(k.s?1:0),st=(k.d?1:0)-(k.a?1:0),lift=(k.e?1:0)-(k.q?1:0),til=(k.r?1:0)-(k.t?1:0),side=(k.k?1:0)-(k.j?1:0);let vmax=(prec?.68:2.45)*(m.carrying?.62:1);let target=brake?0:th*vmax,rate=Math.abs(target)>Math.abs(m.speed)?3.1:5.5,d=target-m.speed,step=rate*dt;m.speed+=Math.max(-step,Math.min(step,d));let sr=(prec?.45:1)*dt;m.steer+=Math.max(-sr,Math.min(sr,st-m.steer));let yaw=Math.abs(m.speed)>1e-4?m.speed/1.341*Math.tan(m.steer*.62):0;m.h+=yaw*dt;let nx=m.x+Math.cos(m.h)*m.speed*dt,ny=m.y+Math.sin(m.h)*m.speed*dt,w=RXM4(nx,ny,m.carrying);m.blocked=!!w;m.warn=w||((m.carrying&&m.fork>1.05)?"Atenção: carga elevada · reduza a altura":"");if(w){m.speed*=Math.max(0,1-8*dt)}else{if(crossesExit(m.x,m.y,nx,ny))RXM6();m.x=nx;m.y=ny}let hs=(prec?.32:0.78)*dt;m.fork=Math.max(.08,Math.min(2.08,m.fork+lift*hs));m.tilt=Math.max(-1,Math.min(1,m.tilt+til*(prec?.28:.72)*dt));m.lateral=Math.max(-.1,Math.min(.1,m.lateral+side*(prec?.075:.14)*dt));m.lights=!!m.lights;if(es&&es.rearSteer)es.rearSteer.rotation.y=m.steer*.62;if(es&&es.wheels)for(let j=0;j<Math.min(2,es.wheels.length);j++)es.wheels[j].g.rotation.y=0;let mv=Math.abs(m.speed)>.025?(m.speed>0?1:-1):0;let pose={x:m.x,y:m.y,h:m.h,fork:m.fork,tilt:m.tilt,side:m.lateral,steer:m.steer,lights:m.lights,moving:mv,rev:m.speed<0,_prev:m._prev};m._prev={x:m.x,y:m.y};if(es&&es.blueSpot)es.blueSpot.visible=mv===1;if(es&&es.blueBack)es.blueBack.visible=mv===-1;if(es&&es.beacon)es.beacon.visible=m.lights;return pose}
 function RXM2(p){let m=RXM0(),q=document.getElementById("manualHud");if(!q)return;q.classList.toggle("on",!!m.active);let f=(id,v)=>{let x=document.getElementById(id);x&&(x.textContent=v)};let km=Math.abs(m.speed)*3.6,dir=Math.abs(m.speed)<.025?"PARADO":m.speed>0?"FRENTE":"RÉ",hM=Math.max(.08,Math.min(2.08,m.fork)),td=m.tilt>=0?m.tilt*6:m.tilt*5;f("manualMode",m.active?"MANUAL":"ROTEIRO");f("manualState",m.blocked?"BLOQUEADA":Math.abs(m.speed)<.025?"PARADA":"EM MOVIMENTO");f("mSpeed",km.toFixed(1).replace(".",",")+" km/h");f("mDir",dir);f("mFork",hM.toFixed(2).replace(".",",")+" / 2,08 m");f("mTilt",(td>=0?"+":"")+td.toFixed(1).replace(".",",")+"°");f("mSide",Math.round(m.lateral*1000)+" mm");f("mLoad",m.carrying?(m.loadKg||900)+" kg":"Sem carga");f("mBlue",Math.abs(m.speed)>.025?(m.speed>0?"FRENTE":"RÉ"):"OFF");f("mLights",m.lights?"ON":"OFF");f("mWarn",m.warn||(m.carrying&&hM>2.4?"Atenção: reduza a altura da carga":""));if(m.active){let st=document.getElementById("stText"),dot=document.getElementById("stDot");st&&(st.textContent=m.blocked?"Bloqueio de segurança":Math.abs(m.speed)>.025?"Operação manual":"Pronta para operar");dot&&(dot.className="dot "+(m.blocked?"fixed":m.carrying?"loaded":"empty"))}}
 function RXM7(){let m=RXM0();if(!m.carrying){let best=null,bd=1e9;for(let key in ji)for(let row of ji[key])if(row._state==="store"){let q=Ic(Mo(row.lane),row.k),d=Math.hypot(m.x-q.xc,m.y-q.yc);if(d<bd){bd=d;best=row}}if(!best||bd>2.8){m.warn="Aproxime-se do pallet para acoplar";RXM2({});return}m.loadedUnit=best;best._state="fork";m.carrying=!0;m.loadKg=900;m.warn="Carga acoplada · capacidade nominal 1.600 kg"}else{let row=m.loadedUnit;if(row){let mat=new $t().makeTranslation(m.x,0,-m.y);fo(row,mat);row._state="store";_0()}m.loadedUnit=null;m.carrying=!1;m.loadKg=0;m.warn="Carga liberada"}RXM2({})}
 function RXM5(){RXM7()}
 
-function RXM6(){try{mAudio=mAudio||new(window.AudioContext||window.webkitAudioContext)();let o=mAudio.createOscillator(),g=mAudio.createGain();o.type="square";o.frequency.value=520;g.gain.setValueAtTime(.0001,mAudio.currentTime);g.gain.exponentialRampToValueAtTime(.06,mAudio.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,mAudio.currentTime+.18);o.connect(g).connect(mAudio.destination);o.start();o.stop(mAudio.currentTime+.2)}catch{}mHornUntil=performance.now()+220}
+let traction=null, exitPlan=null, exitTimes=[];
+function unlockDriveAudio(){
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)return;
+  try{
+    mAudio=mAudio||new Context();
+    if(!traction){
+      const motor=mAudio.createOscillator(),whine=mAudio.createOscillator(),gain=mAudio.createGain();
+      motor.type="triangle";motor.frequency.value=80;whine.frequency.value=260;gain.gain.value=0;
+      motor.connect(gain);whine.connect(gain);gain.connect(mAudio.destination);
+      motor.start();whine.start();traction={motor,whine,gain,level:-1};
+    }
+    if(mAudio.state!=="running")mAudio.resume().catch(()=>{});
+  }catch{}
+}
+for(const event of ["click","keydown","pointerup"])window.addEventListener(event,unlockDriveAudio,true);
+function updateDriveSound(pose){
+  if(!traction)return;
+  const manual=it.manual?.active;
+  const active=!document.hidden&&(manual||(it.playing&&pose.phase?.kind==="cycle"));
+  const level=active?(manual?Math.min(1,Math.abs(it.manual.speed)/2.45):Math.abs(pose.moving||0)):0;
+  if(level===traction.level)return;
+  traction.level=level;
+  const now=mAudio.currentTime;
+  traction.motor.frequency.setTargetAtTime(75+100*level,now,.08);
+  traction.whine.frequency.setTargetAtTime(185+330*level,now,.1);
+  traction.gain.gain.setTargetAtTime(level>0?.013+.016*level:0,now,.045);
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&traction)updateDriveSound({})});
+function crossesExit(x,y,nx,ny){
+  if(x>=O.wallX||nx<O.wallX)return false;
+  const crossingY=y+(ny-y)*(O.wallX-x)/(nx-x);
+  return crossingY>=O.doorY0&&crossingY<=O.doorY1;
+}
+function signalScheduledExit(from,to){
+  if(document.hidden||to<=from)return;
+  if(exitPlan!==it.plan){
+    exitPlan=it.plan;
+    exitTimes=exitPlan.phases.filter(phase=>phase.gateExit).map(phase=>phase.t0);
+  }
+  if(exitTimes.some(time=>time>=from&&time<to))RXM6();
+}
+function RXM6(){
+  mHornUntil=performance.now()+420;
+  if(!mAudio||mAudio.state!=="running"||document.hidden)return;
+  const now=mAudio.currentTime,gain=mAudio.createGain();
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(.065,now+.018);
+  gain.gain.setValueAtTime(.065,now+.30);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+.42);
+  gain.connect(mAudio.destination);
+  for(const hz of [380,475]){
+    const tone=mAudio.createOscillator();
+    tone.type="triangle";tone.frequency.value=hz;
+    tone.connect(gain);tone.start(now);tone.stop(now+.43);
+    tone.onended=()=>tone.disconnect();
+  }
+}
 window.addEventListener("keydown",function(e){let k=e.key.length===1?e.key.toLowerCase():e.key;let controls=["w","a","s","d","e","q","r","t","j","k","f","b","l","c","Shift"," ","Space","Escape"];if(!controls.includes(k))return;if(seseMobileQuery()&&(e.key==="Escape"||document.body.classList.contains("mobile-panel-open")))return;if(e.target&&e.target.matches&&e.target.matches("input,select,textarea,button"))return;e.preventDefault();e.stopImmediatePropagation();let m=RXM0();if(k==="Escape"){m.active=!1;m.init=!1;m.warn="";document.getElementById("manualHud")?.classList.remove("on");return}if(k==="c"&&!e.repeat){let cams=["orbit","follow","cab","top","truck"],idx=Math.max(0,cams.indexOf(it.cam));Lr(cams[(idx+1)%cams.length]);return}if(!m.active)RXM3();if(k===" ")k="Space";mKeys[k]=!0;if(k==="f"&&!e.repeat)RXM5();if(k==="b"&&!e.repeat)RXM6();if(k==="l"&&!e.repeat){m.lights=!m.lights;RXM2({})}},true);
 window.addEventListener("keyup",function(e){let k=e.key.length===1?e.key.toLowerCase():e.key;if(k===" ")k="Space";mKeys[k]=!1},true);
 window.SIM={view:(i,t)=>{Lr("orbit"),Be.position.set(...i),fn.target.set(...t),fn.update()},_dbg:()=>{let i=[],t=new $t,e=new C;for(let n in ui){let s=ui[n].parts[0];for(let r=0;r<s.count;r++)s.getMatrixAt(r,t),e.setFromMatrixPosition(t),e.y>2.2&&-e.z<53.5&&i.push([n,r,+e.x.toFixed(2),+(-e.z).toFixed(2),+e.y.toFixed(2)])}return i},seek:i=>jn(i),setCam:i=>{Lr(i)},get scenario(){return it.cfg.strategy},get plan(){return it.plan},get t(){return it.t},play:()=>{it.playing=!0,Lr("process"),Xs()},pause:()=>{it.playing=!1,Xs()},quality:i=>Cr(i),renderNow:()=>Ir(.016,!0),step:i=>Ir(i,!0),loop:i=>Ye.setAnimationLoop(i?v0:null),grab:(i=.85)=>Ye.domElement.toDataURL("image/jpeg",i),size:(i,t)=>{Ye.setPixelRatio(1),Ye.setSize(i,t,!1),Be.aspect=i/t,Be.updateProjectionMatrix(),In&&In.setSize(i,t)}};window.SIM.manual={enable:RXM3,disable:()=>{let m=RXM0();m.active=!1;m.init=!1;document.getElementById("manualHud")?.classList.remove("on")},state:()=>({...RXM0()})};C5().catch(i=>{console.error(i),dt("bootErr").textContent="N\xE3o foi poss\xEDvel iniciar a cena 3D: "+(i&&i.message?i.message:i)+". Tente a qualidade \u201CLeve\u201D ou outro navegador com WebGL 2."});})();
